@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gargoyle">
+<title>Gargoyle Quotes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>/*__STYLE__*/</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head><body data-screen="home">
+<div class="app">
+<header class="hdr" id="hdr"></header>
+<main class="main" id="main"></main>
+</div>
+<aside class="chat" id="chat" hidden aria-label="Ask Claude">
+ <div class="ch"><b>Ask Claude</b><span class="muted">changes the quote for you</span></div>
+ <div class="chatlog" id="chatlog" aria-live="polite"></div>
+ <form class="chatform" id="chatform"><label for="chatinput" hidden>Message to Claude</label><textarea id="chatinput" rows="1" placeholder="Add a camera on the north balcony"></textarea>
+ <button class="btn dark" id="chatsend" type="submit">Send</button><button class="btn" id="chatstop" type="button" data-act="chat-stop" hidden>Stop</button></form>
+</aside>
+<script>/*__SCRIPT__*/</script></body></html>
