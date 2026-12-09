@@ -585,8 +585,21 @@ function extraLines(E,project,settings){
   for(const p of (project.addons||[])) if(p.room==='Whole house'&&(p.tiers||[]).includes(E)) add(p.item,'Whole house',+p.qty||0,1,isHubCapable(p.item));
   return out;
 }
+// per-room device changes: remove some of a device in a room, or replace them with another model
+function applyChanges(T,raw,project){
+  const ch=(project.changes||[]).filter(c=>(c.tiers||[]).includes(T));if(!ch.length) return raw;
+  const sw=((project.swaps||{})[T])||{};const lines=raw.map(l=>({...l}));
+  for(const c of ch){
+    let left=+c.qty>0?+c.qty:Infinity,moved=0,mesh=1;
+    for(const l of lines){if(left<=0) break;if(l.room!==c.room||(l.item!==c.from&&sw[l.item]!==c.from)||l.qty<=0) continue;
+      const k=Math.min(l.qty,left);l.qty-=k;left-=k;moved+=k;mesh=l.mesh;}
+    if(c.to&&moved) lines.push({item:c.to,room:c.room,qty:moved,mesh,hub:isHubCapable(c.to)?1:0,changed:1});
+  }
+  return lines.filter(l=>l.qty>0);
+}
 function finish(T,raw,hubTier,project,settings,catalog){
   const P=settings.pricing,R=settings.roles;
+  raw=applyChanges(T,raw,project);
   const floors=Math.max(1,+project.floors||1);
   const devices=raw.reduce((s,l)=>s+l.qty*l.mesh,0);
   const camHubs=raw.reduce((s,l)=>s+l.qty*l.hub,0);
@@ -607,7 +620,7 @@ function finish(T,raw,hubTier,project,settings,catalog){
   if(apple){if(!H.apple||H.apple==='add') lines.push({item:appleItem,room:'Hubs',qty:apple,mesh:0,hub:0});
     else if(H.apple==='existing') hubNotes.push(`Uses the client's existing Apple Home hub${H.appleModel?' ('+H.appleModel+')':''}`);else hubMissing.push('apple');}
   const sw=((project.swaps||{})[T])||{};
-  for(const l of lines){if(sw[l.item]){l.orig=l.item;l.item=sw[l.item];}}
+  for(const l of lines){if(sw[l.item]&&!l.changed){l.orig=l.item;l.item=sw[l.item];}}
   // dedicated circuit box wherever relays or drivers are fitted (one per room or per floor)
   const modRooms=[...new Set(lines.filter(l=>BOX_RE.test(l.item)&&l.qty>0).map(l=>l.room))];const boxes=[];
   if(modRooms.length){const per=project.boxPer||'floor';const roomOf=n=>(project.rooms||[]).find(r=>r.name===n);
@@ -1023,6 +1036,7 @@ function renderQuote(){
   <div class="tiers" style="--n:${tiers.length}">${cards}</div>
   <div class="qsec">
    ${t.items.some(i=>i.area==='ambience'&&/Strip/.test(i.item))?`<div class="muted">Strip light prices are for one standard roll per room and may vary with the length of strip needed.</div>`:''}
+   ${(()=>{const cs=(p.changes||[]).map((c,i)=>[c,i]).filter(([c])=>(c.tiers||[]).includes(S.tier));return cs.length?`<div class="warnbox" style="background:none"><b>Device changes in this package</b>${cs.map(([c,i])=>`<div class="row" style="justify-content:space-between;margin-top:4px"><span>${esc(c.room)}: ${c.qty?c.qty+' × ':''}${esc(shortName(c.from))} ${c.to?'→ '+esc(shortName(c.to)):'removed'}</span><button class="btn sm" data-act="undo-change" data-i="${i}">Undo</button></div>`).join('')}</div>`:'';})()}
    ${t.missing.length?`<div class="warnbox">No price found for: ${t.missing.map(esc).join(', ')}. Check the names in Settings.</div>`:''}
    <div class="card"><table class="sumtbl">
     <tr><td>Devices &amp; hardware</td><td>${inr(t.hw)}</td></tr>
@@ -1056,14 +1070,14 @@ function projectBrief(p){
   const r=calc(p);
   return JSON.stringify({client:p.client,site:p.site,floors:p.floors,clientState:p.clientState,
     rooms:p.rooms.map(x=>({id:x.id,name:x.name,type:x.type,floor:x.floor,include:x.include,rgb:rgbOn(x),lights:x.lights,circuits:x.circ,curtainOpenings:x.open,widthFt:x.width,retrofit:x.retro,surveyed:!!(x.survey&&x.survey.done)})),
-    extras:p.extras,discounts:p.discounts,customOn:p.customOn,custom:p.custom,addons:p.addons||[],
+    extras:p.extras,discounts:p.discounts,customOn:p.customOn,custom:p.custom,addons:p.addons||[],deviceChanges:p.changes||[],modelSwaps:p.swaps||{},
     totals:Object.fromEntries(tiersOn(p).map(t=>[TIER_META[t].name+' ('+t+')',{hardware:Math.round(r[t].hw),install:Math.round(r[t].install),totalInclGST:Math.round(r[t].total),marginPct:Math.round(r[t].marginPct*100)}]))});
 }
 function chatRules(p){
   return `You are the quoting assistant inside Gargoyle's home-automation quote app (Siliguri, India). You help Abhav, the owner, adjust the quote for the project below. Be brief and practical; give amounts in ₹ with Indian commas.
 Packages in price order: Low = "Essential" (Z1 Pro smart switches on every circuit, the client's own lights), Plus = "Enhanced" (Essential + video doorbell, smart lock, curtains in the master bedroom), Select = "Select" (smart lights in living/dining/den, curtains in all bedrooms, motion+light sensors, indoor camera), every bedroom has an entry switch plus two bedside switches (room field bedside), Mid = "Comfort" (smart downlights + smart switches), High = "Signature" (smart lights + switches with premium upgrades: presence sensors, C3 curtains, doorbell hub, U400 lock, camera hub, HomeView). Rooms with RGB on get a Govee strip light (Essential: Strip Light S, Comfort: Strip Light 2 Pro, Signature: COB strip; price varies with length); Den / Theatre rooms have RGB on by default and Signature adds a TV backlight. An optional Custom package mixes areas from each. The first proposal should feel affordable: suggest add-ons rather than loading the base packages.
 House rules: Aqara M200 hub by default (an M100 only for a small single-floor build of up to 15 devices); camera/doorbell hubs (G410, G350, G3) count toward hub capacity; one device model per job in a package; no wireless switches; no smoke alarms, water/gas leak sensors, valve controllers, temperature sensors, geyser switches or VRF unless asked (turn them on with set_extra); curtains = Zigbee controller + adjustable track (Comfort) or C3 + track per foot (Signature); installation ${Math.round(S.settings.pricing.install*100)}% of hardware; GST ${Math.round(S.settings.pricing.gst*100)}%.
-Use the tools to change the project; prices come from the price list only (use search_catalog for exact item names before add_addon). After changing, say what changed and the new totals in one or two lines. Never invent prices.
+Use the tools to change the project; prices come from the price list only (use search_catalog for exact item names before add_addon, change_device or swap_model). To remove or replace particular devices in a room, call get_quote first to see the exact item names and rooms, then change_device (omit replace_with to remove). To change a model everywhere in a package, use swap_model. Undo with undo_change or swap_model back to the default. After changing, say what changed and the new totals in one or two lines. Never invent prices.
 Current project: ${projectBrief(p)}`;
 }
 function chatTools(p){
@@ -1088,6 +1102,17 @@ function chatTools(p){
    {name:'add_addon',description:'Add an extra device to a room (or "Whole house") for chosen packages. item must be an exact price-list name.',
     inputSchema:{type:'object',properties:{room:{type:'string'},item:{type:'string'},qty:{type:'number'},tiers:{type:'array',items:{type:'string',enum:['Low','Plus','Select','Mid','High','Custom']}}},required:['room','item','qty','tiers']},
     execute:(a)=>{if(!S.catalog.byName[a.item]&&!(S.settings.apple||[]).some(x=>x.name===a.item)) throw new Error('Not in the price list: '+a.item);const room=a.room==='Whole house'?'Whole house':(find(a.room)||{}).name;if(!room) throw new Error('No room '+a.room);p.addons=(p.addons||[]).concat([{room,item:a.item,qty:+a.qty||1,tiers:a.tiers}]);touch();return {addons:p.addons};}},
+   {name:'change_device',description:'Remove or replace devices in one room for chosen packages. item = the exact name shown by get_quote in that room; qty = how many to change (omit for all of them in that room); replace_with = exact price-list name of the new device (omit to just remove). Returns the list of changes.',
+    inputSchema:{type:'object',properties:{room:{type:'string'},item:{type:'string'},qty:{type:'number'},replace_with:{type:'string'},tiers:{type:'array',items:{type:'string',enum:['Low','Plus','Select','Mid','High','Custom']}}},required:['room','item','tiers']},
+    execute:(a)=>{const known=n=>S.catalog.byName[n]||(S.settings.apple||[]).some(x=>x.name===n);if(a.replace_with&&!known(a.replace_with)) throw new Error('Not in the price list: '+a.replace_with);const room=(find(a.room)||{}).name;if(!room) throw new Error('No room '+a.room);
+      const r=calc(p);const hit=(a.tiers||[]).filter(t=>r[t]&&r[t].items.some(i=>(i.item===a.item||i.orig===a.item)&&i.place[room]));if(!hit.length) throw new Error(a.item+' is not in '+room+' in those packages. Call get_quote to see the exact names.');
+      p.changes=(p.changes||[]).concat([{room,from:a.item,to:a.replace_with||null,qty:+a.qty>0?+a.qty:null,tiers:hit}]);touch();return {changes:p.changes};}},
+   {name:'undo_change',description:'Undo a device change made with change_device, by its position in the changes list (0-based).',
+    inputSchema:{type:'object',properties:{index:{type:'number'}},required:['index']},
+    execute:({index})=>{(p.changes||[]).splice(+index,1);touch();return {changes:p.changes||[]};}},
+   {name:'swap_model',description:'Change a device model everywhere in the chosen packages (e.g. every Z1 Pro Double becomes an H1 Double). from = the default model name; to = exact price-list name, or the same as from to go back to the default.',
+    inputSchema:{type:'object',properties:{from:{type:'string'},to:{type:'string'},tiers:{type:'array',items:{type:'string',enum:['Low','Plus','Select','Mid','High','Custom']}}},required:['from','to','tiers']},
+    execute:({from,to,tiers})=>{const known=n=>S.catalog.byName[n]||(S.settings.apple||[]).some(x=>x.name===n);if(!known(to)) throw new Error('Not in the price list: '+to);p.swaps=p.swaps||{};for(const t of tiers){p.swaps[t]=p.swaps[t]||{};if(to===from) delete p.swaps[t][from];else p.swaps[t][from]=to;}touch();return {swaps:p.swaps};}},
    {name:'remove_addon',description:'Remove an extra device added earlier, by its position in the addons list (0-based).',
     inputSchema:{type:'object',properties:{index:{type:'number'}},required:['index']},
     execute:({index})=>{p.addons.splice(+index,1);touch();return {addons:p.addons};}},
@@ -1096,7 +1121,7 @@ function chatTools(p){
     execute:({on,areas})=>{p.customOn=!!on;Object.assign(p.custom,areas||{});touch();return {customOn:p.customOn,custom:p.custom};}},
    {name:'get_quote',description:'Get the device list and totals for one package (Low, Plus, Select, Mid, High or Custom).',
     inputSchema:{type:'object',properties:{tier:{type:'string'}},required:['tier']},
-    execute:({tier})=>{const r=calc(p)[tier];if(!r) throw new Error('No package '+tier);return {total:Math.round(r.total),hardware:Math.round(r.hw),items:r.items.map(i=>({item:i.item,qty:i.qty,rate:i.rate,where:i.place}))};}}
+    execute:({tier})=>{const r=calc(p)[tier];if(!r) throw new Error('No package '+tier);return {total:Math.round(r.total),hardware:Math.round(r.hw),items:r.items.map(i=>({item:i.item,defaultModel:i.orig!==i.item?i.orig:undefined,qty:i.qty,rate:i.rate,where:i.place}))};}}
   ];
 }
 async function sendChat(text){
@@ -1237,6 +1262,7 @@ document.addEventListener('click',async e=>{
     case 'survey-done': {const r=p.rooms.find(x=>x.id===a.dataset.id);r.survey=Object.assign({},r.survey||{},{done:!(r.survey&&r.survey.done),at:new Date().toISOString()});S.openSurvey=r.id;saveProject(p);render();break;}
     case 'chat-stop': if(chatCtl) chatCtl.abort();break;
     case 'chip': $('#chatinput').value=a.textContent;$('#chatinput').focus();break;
+    case 'undo-change':{const pp=P();if(pp&&pp.changes){pp.changes.splice(+a.dataset.i,1);saveProject(pp);render();toast('Change undone');}break;}
     case 'add-apple': S.settings.apple.push({name:'New Apple device',mrp:0,purchasePct:0.95,hsn:''});saveSettings();renderSheet();break;
     case 'del-apple': S.settings.apple.splice(+a.dataset.i,1);saveSettings();renderSheet();render();break;
     case 'add-pk': S.settings.packages.push({type:'Living',tier:'Mid',item:'',qty:1,mesh:1,hub:0});saveSettings();renderSheet();break;

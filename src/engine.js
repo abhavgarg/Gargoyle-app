@@ -97,8 +97,21 @@ function extraLines(E,project,settings){
   for(const p of (project.addons||[])) if(p.room==='Whole house'&&(p.tiers||[]).includes(E)) add(p.item,'Whole house',+p.qty||0,1,isHubCapable(p.item));
   return out;
 }
+// per-room device changes: remove some of a device in a room, or replace them with another model
+function applyChanges(T,raw,project){
+  const ch=(project.changes||[]).filter(c=>(c.tiers||[]).includes(T));if(!ch.length) return raw;
+  const sw=((project.swaps||{})[T])||{};const lines=raw.map(l=>({...l}));
+  for(const c of ch){
+    let left=+c.qty>0?+c.qty:Infinity,moved=0,mesh=1;
+    for(const l of lines){if(left<=0) break;if(l.room!==c.room||(l.item!==c.from&&sw[l.item]!==c.from)||l.qty<=0) continue;
+      const k=Math.min(l.qty,left);l.qty-=k;left-=k;moved+=k;mesh=l.mesh;}
+    if(c.to&&moved) lines.push({item:c.to,room:c.room,qty:moved,mesh,hub:isHubCapable(c.to)?1:0,changed:1});
+  }
+  return lines.filter(l=>l.qty>0);
+}
 function finish(T,raw,hubTier,project,settings,catalog){
   const P=settings.pricing,R=settings.roles;
+  raw=applyChanges(T,raw,project);
   const floors=Math.max(1,+project.floors||1);
   const devices=raw.reduce((s,l)=>s+l.qty*l.mesh,0);
   const camHubs=raw.reduce((s,l)=>s+l.qty*l.hub,0);
@@ -119,7 +132,7 @@ function finish(T,raw,hubTier,project,settings,catalog){
   if(apple){if(!H.apple||H.apple==='add') lines.push({item:appleItem,room:'Hubs',qty:apple,mesh:0,hub:0});
     else if(H.apple==='existing') hubNotes.push(`Uses the client's existing Apple Home hub${H.appleModel?' ('+H.appleModel+')':''}`);else hubMissing.push('apple');}
   const sw=((project.swaps||{})[T])||{};
-  for(const l of lines){if(sw[l.item]){l.orig=l.item;l.item=sw[l.item];}}
+  for(const l of lines){if(sw[l.item]&&!l.changed){l.orig=l.item;l.item=sw[l.item];}}
   // dedicated circuit box wherever relays or drivers are fitted (one per room or per floor)
   const modRooms=[...new Set(lines.filter(l=>BOX_RE.test(l.item)&&l.qty>0).map(l=>l.room))];const boxes=[];
   if(modRooms.length){const per=project.boxPer||'floor';const roomOf=n=>(project.rooms||[]).find(r=>r.name===n);
