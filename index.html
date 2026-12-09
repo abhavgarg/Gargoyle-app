@@ -1000,12 +1000,6 @@ function renderSurvey(p){
     <div class="row"><button class="btn ${s.done?'':'pri'}" data-act="survey-done" data-id="${r.id}">${s.done?'Mark as not surveyed':'Mark surveyed'}</button>${s.neutral==='No'?'<span class="muted">No neutral: consider Retrofit (relays) for this room.</span>':''}</div>
    </div></details>`;}).join('')}`;
 }
-function swapCell(i){
-  const orig=i.orig||i.item;const alts=alternatives(orig,S.settings,S.catalog);
-  if(!alts.length) return esc(cleanName(i.item));
-  const opts=[orig,...alts].map(n=>`<option value="${esc(n)}" ${n===i.item?'selected':''}>${esc(cleanName(n))}${n===orig?' (default)':''}</option>`).join('');
-  return `<select class="swap ${i.item!==orig?'swapped':''}" data-swap="${esc(orig)}" aria-label="Device model">${opts}</select>`;
-}
 function hubCard(p,t){
   const H=p.hubs||{};const sel=(k,v)=>`<select data-hub="${k}">${[['add','Gargoyle supplies it'],['existing','Client already has one'],['none','Not included']].map(([x,l])=>`<option value="${x}" ${(H[k]||'add')===x?'selected':''}>${l}</option>`).join('')}</select>`;
   const err=(t.hubMissing||[]).map(k=>`<div class="errbox"><b>${k==='aqara'?'No Aqara hub':'No Apple Home hub'} in this quote.</b> ${k==='aqara'?'An Aqara hub is needed to connect the switches and sensors.':'An Apple Home hub is needed for Apple Home, Siri and remote access.'} Does the client already have one?
@@ -1045,6 +1039,7 @@ function renderQuote(){
   <div class="tiers" style="--n:${tiers.length}">${cards}</div>
   <div class="qsec">
    ${t.items.some(i=>i.area==='ambience'&&/Strip/.test(i.item))?`<div class="muted">Strip light prices are for one standard roll per room and may vary with the length of strip needed.</div>`:''}
+   ${avoidBox(t)}
    ${(()=>{const cs=(p.changes||[]).map((c,i)=>[c,i]).filter(([c])=>(c.tiers||[]).includes(S.tier));return cs.length?`<div class="warnbox" style="background:none"><b>Device changes in this package</b>${cs.map(([c,i])=>`<div class="row" style="justify-content:space-between;margin-top:4px"><span>${esc(c.room)}: ${c.qty?c.qty+' × ':''}${esc(shortName(c.from))} ${c.to?'→ '+esc(shortName(c.to)):'removed'}</span><button class="btn sm" data-act="undo-change" data-i="${i}">Undo</button></div>`).join('')}</div>`:'';})()}
    ${t.missing.length?`<div class="warnbox">No price found for: ${t.missing.map(esc).join(', ')}. Check the names in Settings.</div>`:''}
    <div class="card"><table class="sumtbl">
@@ -1086,7 +1081,7 @@ function chatRules(p){
   return `You are the quoting assistant inside Gargoyle's home-automation quote app (Siliguri, India). You help Abhav, the owner, adjust the quote for the project below. Be brief and practical; give amounts in ₹ with Indian commas.
 Packages in price order: Low = "Essential" (Z1 Pro smart switches on every circuit, the client's own lights), Plus = "Enhanced" (Essential + video doorbell, smart lock, curtains in the master bedroom), Select = "Select" (smart lights in living/dining/den, curtains in all bedrooms, motion+light sensors, indoor camera), every bedroom has an entry switch plus two bedside switches (room field bedside), Mid = "Comfort" (smart downlights + smart switches), High = "Signature" (smart lights + switches with premium upgrades: presence sensors, C3 curtains, doorbell hub, U400 lock, camera hub, HomeView). Rooms with RGB on get a Govee strip light (Essential: Strip Light S, Comfort: Strip Light 2 Pro, Signature: COB strip; price varies with length); Den / Theatre rooms have RGB on by default and Signature adds a TV backlight. An optional Custom package mixes areas from each. The first proposal should feel affordable: suggest add-ons rather than loading the base packages.
 House rules: Aqara hubs are sized by price: an M100 for a single-floor build of up to 20 devices, otherwise M200s (40 devices each, at least one per floor) or one M3 (127 devices) plus M200s, whichever is cheaper; camera/doorbell hubs (G410, G350, G3) count toward hub capacity; one device model per job in a package; no wireless switches; no smoke alarms, water/gas leak sensors, valve controllers, temperature sensors, geyser switches or VRF unless asked (turn them on with set_extra); curtains = Zigbee controller + adjustable track (Comfort) or C3 + track per foot (Signature); installation ${Math.round(S.settings.pricing.install*100)}% of hardware; GST ${Math.round(S.settings.pricing.gst*100)}%.
-Use the tools to change the project; prices come from the price list only (use search_catalog for exact item names before add_addon, change_device or swap_model). To remove or replace particular devices in a room, call get_quote first to see the exact item names and rooms, then change_device (omit replace_with to remove). To change a model everywhere in a package, use swap_model. Undo with undo_change or swap_model back to the default. After changing, say what changed and the new totals in one or two lines. Never invent prices.
+Use the tools to change the project; prices come from the price list only (use search_catalog for exact item names before add_addon, change_device or swap_model). To remove or replace particular devices in a room, call get_quote first to see the exact item names and rooms, then change_device (omit replace_with to remove). To change a model everywhere in a package, use swap_model. Undo with undo_change or swap_model back to the default. Product ratings decide which model to use: within each group prefer #1, then #2; never choose an item rated Avoid unless Abhav asks for it, and point out any Avoid item already in the quote. Ratings marked Special are for that situation only. Use get_ratings to see them; search_catalog also shows each item's rating. After changing, say what changed and the new totals in one or two lines. Never invent prices.
 Current project: ${projectBrief(p)}`;
 }
 function chatTools(p){
@@ -1105,9 +1100,12 @@ function chatTools(p){
    {name:'set_discount',description:'Set a package discount as a percentage (0-50). tier: Low, Plus, Select, Mid, High or Custom.',
     inputSchema:{type:'object',properties:{tier:{type:'string',enum:['Low','Plus','Select','Mid','High','Custom']},percent:{type:'number'}},required:['tier','percent']},
     execute:({tier,percent})=>{p.discounts[tier]=Math.max(0,Math.min(50,+percent||0))/100;touch();return {tier,percent:p.discounts[tier]*100};}},
-   {name:'search_catalog',description:'Find price-list items (including Apple devices) by words in their name. Returns up to 12 {name, rate_ex_gst}.',
+   {name:'search_catalog',description:'Find price-list items (including Apple devices) by words in their name. Returns up to 12 {name, rate_ex_gst, group, rating}, best-rated first.',
     inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},
-    execute:({query})=>{const w=String(query).toLowerCase().split(/\s+/).filter(Boolean);const all=S.catalog.items.map(i=>({name:i.n,rate_ex_gst:i.rate})).concat((S.settings.apple||[]).filter(a=>!S.catalog.byName[a.name]).map(a=>({name:a.name,rate_ex_gst:priceOf(a.name,S.settings,S.catalog).rate})));return all.filter(i=>w.every(x=>i.name.toLowerCase().includes(x))).slice(0,12);}},
+    execute:({query})=>{const w=String(query).toLowerCase().split(/\s+/).filter(Boolean);const all=S.catalog.items.map(i=>({name:i.n,rate_ex_gst:i.rate})).concat((S.settings.apple||[]).filter(a=>!S.catalog.byName[a.name]).map(a=>({name:a.name,rate_ex_gst:priceOf(a.name,S.settings,S.catalog).rate})));return all.filter(i=>w.every(x=>i.name.toLowerCase().includes(x))).sort((a,b)=>ratingRank(a.name)-ratingRank(b.name)).slice(0,12).map(i=>{const r=ratingOf(i.name);return r?{...i,group:r.group,rating:r.avoid?'avoid':(r.priority||null),note:r.note||undefined}:i;});}},
+   {name:'get_ratings',description:'Product ratings by group: which item is first choice (#1), second, special-purpose, or Avoid. Optional group name filter (words).',
+    inputSchema:{type:'object',properties:{group:{type:'string'}}},
+    execute:({group})=>{const R=S.settings.ratings||{};const w=String(group||'').toLowerCase().split(/\s+/).filter(Boolean);return Object.fromEntries(Object.entries(R).filter(([g])=>w.every(x=>g.toLowerCase().includes(x))).map(([g,L])=>[g,L.map(r=>({item:r.item,rating:r.avoid?'avoid':(r.priority||null),note:r.note||undefined}))]));}},
    {name:'add_addon',description:'Add an extra device to a room (or "Whole house") for chosen packages. item must be an exact price-list name.',
     inputSchema:{type:'object',properties:{room:{type:'string'},item:{type:'string'},qty:{type:'number'},tiers:{type:'array',items:{type:'string',enum:['Low','Plus','Select','Mid','High','Custom']}}},required:['room','item','qty','tiers']},
     execute:(a)=>{if(!S.catalog.byName[a.item]&&!(S.settings.apple||[]).some(x=>x.name===a.item)) throw new Error('Not in the price list: '+a.item);const room=a.room==='Whole house'?'Whole house':(find(a.room)||{}).name;if(!room) throw new Error('No room '+a.room);p.addons=(p.addons||[]).concat([{room,item:a.item,qty:+a.qty||1,tiers:a.tiers}]);touch();return {addons:p.addons};}},
@@ -1171,6 +1169,7 @@ function renderSheet(){
    <div class="card"><h3>Apple devices</h3><div class="sub">Not in Zoho; priced here from MRP incl. GST.</div><div class="tablewrap"><table class="ztable"><thead><tr><th>Name</th><th>MRP incl. GST</th><th>Purchase % of rate</th><th>HSN</th><th></th></tr></thead><tbody>
     ${(st.apple||[]).map((a,i)=>`<tr><td><input type="text" value="${esc(a.name)}" data-apple="${i}" data-k="name"></td><td><input type="number" value="${a.mrp}" data-apple="${i}" data-k="mrp" style="width:90px"></td><td><input type="number" value="${Math.round(a.purchasePct*100)}" data-apple="${i}" data-k="purchasePct" style="width:70px"></td><td><input type="text" value="${esc(a.hsn||'')}" data-apple="${i}" data-k="hsn" style="width:100px;min-width:0"></td><td><button class="btn sm danger" data-act="del-apple" data-i="${i}">Remove</button></td></tr>`).join('')}
     </tbody></table></div><button class="btn sm" data-act="add-apple" style="margin-top:8px">${ICON.plus}Add device</button></div>
+   ${ratingsCard()}
    <div class="card"><h3>Device used for each role</h3><div class="kv">${Object.keys(roleLab).map(k=>`<label class="f">${roleLab[k]}<select data-role="${k}">${opts(st.roles[k])}</select></label>`).join('')}</div></div>
    <div class="card"><h3>Package rules</h3><div class="kv"><label class="f">Select: smart lights in these room types<input type="text" value="${esc(((st.tierRules||{}).keyLightRooms||['Living','Dining','Den / Theatre']).join(', '))}" data-tr="keyLightRooms"></label><label class="f">Enhanced: curtains in (type, or "Master bedroom")<input type="text" value="${esc(((st.tierRules||{}).keyCurtainRooms||['Master bedroom']).join(', '))}" data-tr="keyCurtainRooms"></label><label class="f">Select: curtains in<input type="text" value="${esc(((st.tierRules||{}).selectCurtainRooms||['Master bedroom','Bedroom']).join(', '))}" data-tr="selectCurtainRooms"></label></div></div>
    <div class="card"><h3>Optional items (added only when asked)</h3><div class="kv">${[['smoke','Smoke alarm'],['geyser','Geyser switch'],['waterLeak','Water leak sensor'],['gas','Gas detector']].map(([k,l])=>`<label class="f">${l}<select data-xitem="${k}">${opts(st.extras[k])}</select></label>`).join('')}</div></div>
@@ -2913,4 +2912,46 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-lx]'
   }});
 
 boot();
+// ---------- product ratings (settings.ratings: {group: [{item, priority, avoid, note}]}) ----------
+function ratingOf(name,st){
+  const R=((st||S.settings)||{}).ratings||{};let best=null;
+  for(const [g,list] of Object.entries(R)) for(const r of list||[]) if(r.item===name){
+    const x={group:g,priority:r.priority||null,avoid:!!r.avoid,note:r.note||''};
+    if(!best||(best.avoid&&!x.avoid)||(!best.avoid&&!x.avoid&&(x.priority||99)<(best.priority||99))) best=x;}
+  return best;
+}
+function ratingRank(n){const r=ratingOf(n);if(!r) return 50;if(r.avoid) return 99;return r.priority||40;}
+function ratingTag(n){const r=ratingOf(n);if(!r) return '';return r.avoid?' · avoid':(r.priority?' · #'+r.priority:'');}
+// device-model dropdown in the quote: best-rated first, avoid last
+function swapCell(i){
+  const orig=i.orig||i.item;const alts=alternatives(orig,S.settings,S.catalog);
+  if(!alts.length) return esc(cleanName(i.item));
+  const list=[orig,...alts.slice().sort((a,b)=>ratingRank(a)-ratingRank(b))];
+  const opts=list.map(n=>`<option value="${esc(n)}" ${n===i.item?'selected':''}>${esc(cleanName(n))}${n===orig?' (default)':''}${ratingTag(n)}</option>`).join('');
+  return `<select class="swap ${i.item!==orig?'swapped':''}" data-swap="${esc(orig)}" aria-label="Device model">${opts}</select>`;
+}
+// warning box for avoid-rated items in the package on screen
+function avoidBox(t){
+  const bad=(t.items||[]).filter(i=>i.qty>0&&(ratingOf(i.item)||{}).avoid);
+  if(!bad.length) return '';
+  return `<div class="warnbox"><b>Avoid-rated products in this package</b>${bad.map(i=>{const r=ratingOf(i.item);return `<div style="margin-top:4px">${esc(cleanName(i.item))}${r.note?` <span class="muted">– ${esc(r.note)}</span>`:''}</div>`;}).join('')}<div class="muted" style="margin-top:4px">Change the model in the list below, or update the package in Settings.</div></div>`;
+}
+// settings card
+function ratingsCard(){
+  const R=S.settings.ratings||{};const groups=Object.keys(R);
+  if(!groups.length) return '';
+  const sel=(g,i,r)=>`<select data-rg="${esc(g)}" data-ri="${i}" data-rk="p">${['1','2','3','4','5'].map(v=>`<option value="${v}" ${!r.avoid&&String(r.priority)===v?'selected':''}>#${v}</option>`).join('')}<option value="" ${!r.avoid&&!r.priority?'selected':''}>–</option><option value="avoid" ${r.avoid?'selected':''}>Avoid</option></select>`;
+  return `<div class="card"><h3>Product ratings</h3><div class="sub">Which product to use for each job. #1 is the first choice; Avoid is flagged in quotes. The assistant follows these.</div>
+   ${groups.map(g=>{const L=R[g]||[];const n=L.filter(r=>r.avoid).length;return `<details style="margin-top:6px"><summary><b>${esc(g)}</b> <span class="muted">${L.length} item${L.length!==1?'s':''}${n?' · '+n+' avoid':''}</span></summary><div class="tablewrap"><table class="ztable"><thead><tr><th>Product</th><th>Rating</th><th>Note</th></tr></thead><tbody>
+     ${L.map((r,i)=>`<tr><td>${esc(cleanName(r.item))}</td><td>${sel(g,i,r)}</td><td><input type="text" value="${esc(r.note||'')}" data-rg="${esc(g)}" data-ri="${i}" data-rk="note"></td></tr>`).join('')}
+   </tbody></table></div></details>`;}).join('')}</div>`;
+}
+document.addEventListener('change',e=>{
+  const el=e.target,d=el.dataset;if(d.rg===undefined) return;
+  const r=((S.settings.ratings||{})[d.rg]||[])[+d.ri];if(!r) return;
+  if(d.rk==='note') r.note=el.value;
+  else if(el.value==='avoid'){r.avoid=true;r.priority=null;}
+  else{r.avoid=false;r.priority=el.value?+el.value:null;}
+  saveSettings();render();toast('Rating saved');
+});
 </script></body></html>
