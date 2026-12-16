@@ -72,7 +72,7 @@ async function makePDF(p,withBreakdown,layoutTier){
   T({head,body:rowsP,styles:{font:'Carlito',fontSize:tiers.length>4?8.8:10,cellPadding:2.2,lineColor:LINE,lineWidth:{bottom:0.15},textColor:[20,24,28]},
     columnStyles:Object.assign({0:{cellWidth:tiers.length>4?34:46}},Object.fromEntries(tiers.map((_,i)=>[i+1,{halign:'right'}]))),headStyles:{fillColor:NAVY,textColor:255,fontStyle:'bold',halign:'right',fontSize:tiers.length>4?8:9.5},
     didParseCell:d=>{if(d.section==='head'&&d.column.index===0) d.cell.styles.halign='left';const lab=d.row.raw&&d.row.raw[0];if(d.section==='body'&&(lab==='Total incl. GST'||lab==='Total before GST')){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=LIGHT;}if(d.section==='body'&&lab==='Total incl. GST'){d.cell.styles.fontSize=11.5;d.cell.styles.textColor=NAVY;}}});
-  para(`Installation & integration covers fixing and wiring of all devices, hub setup, pairing with Apple Home and the Aqara app, scenes and automations, and a handover walkthrough.`,8.5,GREY);
+  para(`Installation & integration covers fixing and wiring of all devices, hub setup, pairing with Apple Home and the Aqara app, scenes and automations, and a handover walkthrough. There is no installation charge on Apple and Sonos products.`,8.5,GREY);
   y+=2;h3('What each package gives you');
   for(const t of tiers){
     let txt=TIER_TEXT[t];
