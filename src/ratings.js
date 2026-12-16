@@ -13,7 +13,7 @@ function swapCell(i){
   const orig=i.orig||i.item;const alts=alternatives(orig,S.settings,S.catalog);
   if(!alts.length) return esc(cleanName(i.item));
   const list=[orig,...alts.slice().sort((a,b)=>ratingRank(a)-ratingRank(b))];
-  const opts=list.map(n=>`<option value="${esc(n)}" ${n===i.item?'selected':''}>${esc(cleanName(n))}${n===orig?' (default)':''}${ratingTag(n)}</option>`).join('');
+  const opts=list.map(n=>`<option value="${esc(n)}" ${n===i.item?'selected':''}>${esc(cleanName(n))}${n===orig&&i.item!==orig?' (default)':''}${ratingTag(n)}</option>`).join('');
   return `<select class="swap ${i.item!==orig?'swapped':''}" data-swap="${esc(orig)}" aria-label="Device model">${opts}</select>`;
 }
 // warning box for avoid-rated items in the package on screen

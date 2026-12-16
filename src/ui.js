@@ -35,7 +35,7 @@ function renderHeader(){
   <div class="proj">${esc(p.client||'Untitled')}<small>${esc(p.site||'')}</small></div>
   ${undoButtons()}
   <label class="switch hide-m" title="Hides costs, margins and settings while you show the screen to a client"><input type="checkbox" data-act="present" ${S.present?'checked':''}>Show client</label>
-  <button class="btn ${S.chat?'pri':''} owner-only" data-ui="chat" aria-label="Ask Claude">${ICON.spark}<span class="hide-m">Ask Claude</span></button>
+  <button class="btn ${S.chat?'pri':''} owner-only" data-ui="chat" aria-label="Ask Claude">${ICON.chat.replace("<svg ","<svg width=\"16\" height=\"16\" ")}<span class="hide-m">Ask Claude</span></button>
   <button class="btn ghost owner-only" data-act="settings" aria-label="Settings">${ICON.gear}</button>`;
 }
 // ---------- home ----------
@@ -54,7 +54,7 @@ function renderHome(){
      <div class="pc-val">${v?(['Proposal sent','Negotiation','Won','Installed'].includes(p.stage)?`<b>${inr(v.v)}</b><span>${esc(TIER_META[v.t].name)}</span>`:`<span>from</span> <b>${inr(v.min)}</b>`):'<span>No quote yet</span>'}</div>
      <div class="pc-prog"><div class="bar"><i style="width:${Math.round(n/st.length*100)}%"></i></div><span>${p.stage==='Installed'?'Complete':`Next: ${esc(STEP_INFO[cur.k][0])}`}</span></div></button>`;};
   return `<div class="home">
-   <div class="home-head"><div><div class="eyebrow">Gargoyle Quotes</div><h1>Projects</h1></div><button class="btn pri lg" data-act="new-project">${ICON.plus}New project</button></div>
+   <div class="home-head"><div><h1>Projects</h1></div><button class="btn pri lg" data-act="new-project">${ICON.plus}New project</button></div>
    ${S.note?`<div class="warnbox">${esc(S.note)}</div>`:''}
    <div class="metrics">
     <div class="metric"><span>Open proposals</span><b>${open.length}</b><small>${inr(sum(open))}</small></div>
