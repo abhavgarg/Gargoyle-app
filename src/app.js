@@ -379,7 +379,7 @@ function renderQuote(){
     <tr><td><label for="disc">Discount</label> <input id="disc" type="number" min="0" max="${maxDiscPct()}" step="0.5" style="width:64px" value="${Math.round(((p.discounts||{})[S.tier]||0)*1000)/10}" data-act="disc"> %</td><td>${t.disc?'−'+inr(t.disc):'–'}</td></tr>
     <tr><td>Total before GST</td><td>${inr(t.taxable)}</td></tr>${gstRows}
     <tr class="tot"><td>Total incl. GST</td><td>${inr(t.total)}</td></tr>
-    <tr><td colspan="2" class="muted" style="padding-top:8px">Payment schedule</td></tr>${payRows(t.total)}
+    <tr><td colspan="2" style="padding-top:12px;font-weight:500;text-align:left;font-family:var(--body)">Payment schedule</td></tr>${payRows(t.total)}
     <tr class="cost"><td class="muted">Your cost (hardware + labour)</td><td class="muted">${inr(t.cost+t.labour)}</td></tr>
     <tr class="cost"><td class="muted">Gross margin</td><td style="color:${t.marginOk?'var(--good)':'var(--bad)'}">${inr(t.margin)} · ${Math.round(t.marginPct*100)}%</td></tr>
    </table>

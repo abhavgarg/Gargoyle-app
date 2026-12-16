@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>:root{
   /* Gargoyle: ink black on warm beige, brass for emphasis */
-  --bg:#f3eee5; --surface:#fffcf7; --surface-2:#f7f1e8; --ink:#151413; --ink-2:#4d4842; --ink-3:#8c857a;
+  --bg:#f3eee5; --surface:#fffcf7; --surface-2:#f7f1e8; --ink:#151413; --ink-2:#4d4842; --ink-3:#6e675d;
   --line:#e3d9ca; --accent:#151413; --accent-ink:#f6f1e8; --accent-soft:#ece4d6; --gold:#9c7438; --gold-soft:#f1e5d1;
   --p1:#2f4f8f; --p2:#3d7a52; --p3:#b07a1e; --p4:#8c857a;
   --good:#3d7a52; --warn:#a8701a; --bad:#b0472f;
@@ -483,6 +483,18 @@ body:not(.present) .hdr{box-shadow:inset 0 -2px 0 var(--gold)}
 .pc-sample{letter-spacing:0;text-transform:none;font-weight:500}
 .btn.pri:disabled,.btn.dark:disabled{background:var(--surface-2);color:var(--ink-3);border-color:var(--line);opacity:1}
 @media (max-width:700px){.hdr .undo{display:none}.hdr .proj{min-width:96px}}
+
+/* ---- UX freshen: readable package cards, brass selection, larger tap areas ---- */
+.tcard{padding:12px;gap:4px;transition:border-color .15s ease,background-color .15s ease}
+.tcard:hover{border-color:var(--ink-3)}
+.tcard .tl{font-size:12px;color:var(--ink-2);line-height:1.35}
+.tcard .tx{font-size:12px}
+.tcard.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:color-mix(in srgb,var(--gold-soft) 55%,var(--surface))}
+.tcard.on .tt{color:var(--gold)}
+.switch{min-height:36px}
+@media (max-width:700px){.switch{min-height:44px;padding:0 4px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.plist2 button.on{background:color-mix(in srgb,var(--gold-soft) 55%,var(--surface));color:var(--ink);box-shadow:inset 0 0 0 1px var(--gold)}.plist2 button.on b{color:var(--ink)}.plist2 button.on span{color:var(--gold)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
@@ -1069,7 +1081,7 @@ function renderQuote(){
     <tr><td><label for="disc">Discount</label> <input id="disc" type="number" min="0" max="${maxDiscPct()}" step="0.5" style="width:64px" value="${Math.round(((p.discounts||{})[S.tier]||0)*1000)/10}" data-act="disc"> %</td><td>${t.disc?'−'+inr(t.disc):'–'}</td></tr>
     <tr><td>Total before GST</td><td>${inr(t.taxable)}</td></tr>${gstRows}
     <tr class="tot"><td>Total incl. GST</td><td>${inr(t.total)}</td></tr>
-    <tr><td colspan="2" class="muted" style="padding-top:8px">Payment schedule</td></tr>${payRows(t.total)}
+    <tr><td colspan="2" style="padding-top:12px;font-weight:500;text-align:left;font-family:var(--body)">Payment schedule</td></tr>${payRows(t.total)}
     <tr class="cost"><td class="muted">Your cost (hardware + labour)</td><td class="muted">${inr(t.cost+t.labour)}</td></tr>
     <tr class="cost"><td class="muted">Gross margin</td><td style="color:${t.marginOk?'var(--good)':'var(--bad)'}">${inr(t.margin)} · ${Math.round(t.marginPct*100)}%</td></tr>
    </table>
@@ -2259,7 +2271,7 @@ function stepActions(p,k){
   const A={
    zones:p.rooms.length&&zonesOK(p)?`<button class="btn" data-ui="edit-spaces">Change which spaces</button>`:'',
    rooms:inc.length?`${sample?`<button class="btn" data-act="read-all" ${S.layoutBusy?'disabled':''}>${ICON.spark}${unread?`Read ${unread} room layout${unread===1?'':'s'}`:'Re-read all layouts'}</button>`:''}${unread&&!p.layoutsSkipped?`<button class="btn ghost" data-wf="skip-layouts">Skip for now</button>`:''}`:'',
-   proposal:`<button class="btn dark" data-act="pdf" ${downloads?'':'disabled'}>${ICON.doc}Proposal PDF</button><button class="btn" data-wf="client-page" ${downloads?'':'disabled'}>Client page</button>${stageIdx(p)<2?`<button class="btn ghost" data-wf="stage" data-v="Proposal sent">Mark as sent</button>`:''}`,
+   proposal:`<button class="btn dark" data-act="pdf" ${downloads?'':'disabled'}>${ICON.doc}Proposal PDF</button><button class="btn" data-wf="client-page" ${downloads?'':'disabled'}>Client page</button>${stageIdx(p)<2?`<button class="btn" data-wf="stage" data-v="Proposal sent">Mark as sent</button>`:''}`,
   };
   return A[k]?`<div class="sact">${A[k]}</div>`:'';
 }

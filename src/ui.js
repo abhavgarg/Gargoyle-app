@@ -91,7 +91,7 @@ function stepActions(p,k){
   const A={
    zones:p.rooms.length&&zonesOK(p)?`<button class="btn" data-ui="edit-spaces">Change which spaces</button>`:'',
    rooms:inc.length?`${sample?`<button class="btn" data-act="read-all" ${S.layoutBusy?'disabled':''}>${ICON.spark}${unread?`Read ${unread} room layout${unread===1?'':'s'}`:'Re-read all layouts'}</button>`:''}${unread&&!p.layoutsSkipped?`<button class="btn ghost" data-wf="skip-layouts">Skip for now</button>`:''}`:'',
-   proposal:`<button class="btn dark" data-act="pdf" ${downloads?'':'disabled'}>${ICON.doc}Proposal PDF</button><button class="btn" data-wf="client-page" ${downloads?'':'disabled'}>Client page</button>${stageIdx(p)<2?`<button class="btn ghost" data-wf="stage" data-v="Proposal sent">Mark as sent</button>`:''}`,
+   proposal:`<button class="btn dark" data-act="pdf" ${downloads?'':'disabled'}>${ICON.doc}Proposal PDF</button><button class="btn" data-wf="client-page" ${downloads?'':'disabled'}>Client page</button>${stageIdx(p)<2?`<button class="btn" data-wf="stage" data-v="Proposal sent">Mark as sent</button>`:''}`,
   };
   return A[k]?`<div class="sact">${A[k]}</div>`:'';
 }
