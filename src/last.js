@@ -58,7 +58,7 @@ document.addEventListener('change',async e=>{const el=e.target;const p=P();if(!p
 document.addEventListener('click',e=>{if(e.target.closest('[data-fitgo]')) S.surveyTab='fitting';},true);
 {const _rhm=renderHome;renderHome=function(){let h=_rhm();
   for(const p of S.projects){if(p.stage!=='Won') continue;const {done,n}=fitStats(p);if(!n||!done) continue;
-    h=h.replace(new RegExp(`(data-id="${p.id}"[\\s\\S]*?</div><span>)Next: [^<]*`),`$1Fitting ${done}/${n} devices`);}
+    h=h.replace(new RegExp(`(data-id="${p.id}"[\\s\\S]*?<span class="pc-next">)Next: [^<]*`),`$1Fitting ${done}/${n} devices`);}
   return h;};}
 {const _ss=setStage;setStage=function(p,st,opt){if(p&&st==='Installed'&&p.stage!=='Installed'){p.installedAt=p.installedAt||_isoDay();}return _ss(p,st,opt);};}
 

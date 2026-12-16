@@ -11,20 +11,24 @@ async function makeClientPage(p){
       pay:paySched().map(([pc,l])=>({l:pc+'% '+l,a:res.total*pc/100})),notes:(res.hubNotes||[]),box:(res.boxes||[]).length>0,vrf:!!res.hasVrf};});
   const waNum=String(b.whatsapp||'917908857039').replace(/\D/g,'');const wa=`https://wa.me/${waNum.length===10?'91'+waNum:waNum}?text=${encodeURIComponent('Hi, about my smart home proposal ('+p.client+')')}`;
   const data=JSON.stringify({pk,def:tiers.includes(pkgOf(p))?pkgOf(p):tiers[Math.min(2,tiers.length-1)]}).replace(/</g,'\\u003c');
-  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart Home Proposal – ${esc(p.client)}</title>
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart Home Proposal – ${esc(p.client)}</title><meta name="description" content="Smart home proposal with package prices and what each room gets"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#14181c;--mut:#5f6a73;--line:#e3e7ea;--acc:#1f6f62;--navy:#1f3864;--bg:#f6f7f8}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}header{display:flex;align-items:center;gap:12px;margin-bottom:18px}header img{height:28px}
-header .b{margin-left:auto;text-align:right;font-size:13px;color:var(--mut)}h1{font-size:28px;line-height:1.2;margin:8px 0 4px;color:var(--navy)}.mut{color:var(--mut)}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:18px 0 12px;padding-bottom:4px}.tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;cursor:pointer}
-.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px}
-.price{font-size:32px;font-weight:700;color:var(--acc)}.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line)}.row:last-child{border:0}
-details{border-top:1px solid var(--line);padding:10px 0}details:first-of-type{border-top:0}summary{display:flex;justify-content:space-between;cursor:pointer;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
-summary span:last-child{color:var(--acc);white-space:nowrap}ul{margin:8px 0 0;padding-left:20px;color:var(--mut)}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.cta a{flex:1;text-align:center;text-decoration:none;padding:13px;border-radius:10px;font-weight:600;background:var(--acc);color:#fff;min-width:140px}.cta a.alt{background:#fff;color:var(--acc);border:1.5px solid var(--acc)}
+:root{--ink:#151413;--mut:#5c564e;--line:#e3d9ca;--acc:#151413;--acc-ink:#f6f1e8;--navy:#151413;--brass:#80602e;--bg:#f3eee5;--surface:#fffcf7;
+--display:"Fraunces",Georgia,"Times New Roman",serif;--body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0;font:16px/1.5 var(--body);color:var(--ink);background:var(--bg)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--ink)}header img{height:28px}
+header .b{margin-left:auto;text-align:right;font-size:13px;color:var(--mut)}h1{font:600 32px/1.15 var(--display);letter-spacing:-.01em;margin:8px 0 4px;color:var(--ink);overflow-wrap:break-word}.mut{color:var(--mut)}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:20px 0 12px;padding-bottom:4px}.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 16px;font:inherit;font-size:15px;cursor:pointer;min-height:44px}
+.tabs button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.card{background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--ink);border-radius:4px;padding:20px;margin-bottom:12px}
+.price{font:600 36px/1.1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.row:last-child{border:0}
+details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border-top:0}summary{display:flex;justify-content:space-between;cursor:pointer;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
+summary span:last-child{color:var(--brass);white-space:nowrap;font-variant-numeric:tabular-nums}ul{margin:8px 0 0;padding-left:20px;color:var(--mut)}
+.cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.cta a{flex:1;text-align:center;text-decoration:none;padding:12px;border-radius:8px;font-weight:600;background:var(--acc);color:var(--acc-ink);min-width:140px;transition:opacity .15s}.cta a.alt{background:var(--surface);color:var(--ink);border:1px solid var(--ink)}
+.cta a:hover{opacity:.88}
 small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
 <header><img src="${ASSETS.logo}" alt="${esc(b.name)}"><div class="b">${esc(b.name)}</div></header>
 <div class="mut">Smart home proposal for</div><h1>${esc(p.client)}</h1><div class="mut">${esc(p.site||'')}</div>

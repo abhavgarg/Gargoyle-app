@@ -47,25 +47,27 @@ function renderHome(){
   const sum=a=>a.reduce((s,p)=>s+((projVal(p)||{}).v||0),0);const rate=won.length+lost.length?Math.round(won.length/(won.length+lost.length)*100)+'%':'–';
   const filt={active:p=>!['Won','Installed','Lost'].includes(p.stage),won:p=>['Won','Installed'].includes(p.stage),lost:p=>p.stage==='Lost',all:()=>true};
   const list=ps.filter(filt[S.homeFilter]||filt.all);
-  const card=p=>{const v=projVal(p);const st=stepsOf(p);const n=st.filter(s=>s.done).length;const cur=curStep(p);const fu=p.followUp&&p.followUp<=today()&&!['Won','Lost','Installed'].includes(p.stage);
-    return `<button class="pcard" data-act="open-project" data-id="${p.id}">
-     <div class="pc-top"><span class="chip ${stageCls(p.stage)}">${esc(p.stage||'Enquiry')}</span>${fu?'<span class="chip bad">Follow up due</span>':''}</div>
-     <div class="pc-name">${esc(p.client||'Untitled')}</div><div class="pc-site">${esc(p.site||'No site yet')}</div>
-     <div class="pc-val">${v?(['Proposal sent','Negotiation','Won','Installed'].includes(p.stage)?`<b>${inr(v.v)}</b><span>${esc(TIER_META[v.t].name)}</span>`:`<span>from</span> <b>${inr(v.min)}</b>`):'<span>No quote yet</span>'}</div>
-     <div class="pc-prog"><div class="bar"><i style="width:${Math.round(n/st.length*100)}%"></i></div><span>${p.stage==='Installed'?'Complete':`Next: ${esc(STEP_INFO[cur.k][0])}`}</span></div></button>`;};
+  const row=p=>{const v=projVal(p);const st=stepsOf(p);const n=st.filter(s=>s.done).length;const cur=curStep(p);const fu=p.followUp&&p.followUp<=today()&&!['Won','Lost','Installed'].includes(p.stage);
+    const firm=['Proposal sent','Negotiation','Won','Installed'].includes(p.stage);
+    return `<div class="pcard" role="button" tabindex="0" data-act="open-project" data-id="${p.id}">
+     <span class="pc-stage"><span class="chip ${stageCls(p.stage)}">${esc(p.stage||'Enquiry')}</span>${fu?'<span class="chip bad">Follow up</span>':''}</span>
+     <span class="pc-who"><span class="pc-name">${esc(p.client||'Untitled')}${p.sample?' <span class="pc-sample">Sample</span>':''}</span><span class="pc-site">${esc(p.site||'No site yet')}</span></span>
+     <span class="pc-val">${v?(firm?`<b>${inr(v.v)}</b><span>${esc(TIER_META[v.t].name)}</span>`:`<b>${inr(v.min)}</b><span>Lowest package</span>`):'<span>No quote yet</span>'}</span>
+     <span class="pc-prog"><span class="bar" aria-hidden="true"><i style="width:${Math.round(n/st.length*100)}%"></i></span><span class="pc-next">${p.stage==='Installed'?'Complete':`Next: ${esc(STEP_INFO[cur.k][0])}`}</span></span>
+     <button class="pc-menu" data-fx="menu" data-id="${p.id}" aria-label="Project options">${ICON.more||'⋯'}</button></div>`;};
   return `<div class="home">
-   <div class="home-head"><div><h1>Projects</h1></div><button class="btn pri lg" data-act="new-project">${ICON.plus}New project</button></div>
+   <div class="home-head"><h1>Projects</h1><button class="btn pri lg" data-act="new-project">${ICON.plus}New project</button></div>
    ${S.note?`<div class="warnbox">${esc(S.note)}</div>`:''}
-   <div class="metrics">
-    <div class="metric"><span>Open proposals</span><b>${open.length}</b><small>${inr(sum(open))}</small></div>
-    <div class="metric ${due.length?'alert':''}"><span>Follow-ups due</span><b>${due.length}</b><small>${due.length?esc(due.slice(0,2).map(p=>p.client).join(', ')):'All caught up'}</small></div>
-    <div class="metric"><span>Won</span><b>${won.length}</b><small>${inr(sum(won))}</small></div>
-    <div class="metric"><span>Win rate</span><b>${rate}</b><small>${won.length} won · ${lost.length} lost</small></div>
-   </div>
+   <dl class="figs">
+    <div><dt>Open proposals</dt><dd><b>${open.length}</b><span>${inr(sum(open))}</span></dd></div>
+    <div class="${due.length?'alert':''}"><dt>Follow-ups due</dt><dd><b>${due.length}</b><span>${due.length?esc(due.slice(0,2).map(p=>p.client).join(', ')):'All caught up'}</span></dd></div>
+    <div><dt>Won</dt><dd><b>${won.length}</b><span>${inr(sum(won))}</span></dd></div>
+    <div><dt>Win rate</dt><dd><b>${rate}</b><span>${won.length} won, ${lost.length} lost</span></dd></div>
+   </dl>
    <div class="filters">${[['active','In progress'],['won','Won'],['lost','Lost'],['all','All']].map(([k,l])=>`<button class="${S.homeFilter===k?'on':''}" data-ui="filter" data-v="${k}">${l} <span>${ps.filter(filt[k]).length}</span></button>`).join('')}</div>
    ${!S.loaded?`<div class="busy"><span class="spin"></span>Loading…</div>`:''}
-   ${S.loaded&&!list.length?`<div class="empty"><h3>${ps.length?'Nothing here':'Start your first project'}</h3><p>${ps.length?'No projects match this filter.':'Add the client, upload the floor plan and Claude maps the rooms for you.'}</p>${ps.length?'':`<button class="btn pri" data-act="new-project">${ICON.plus}New project</button>`}</div>`:''}
-   <div class="pgrid-cards">${list.map(card).join('')}</div></div>`;
+   ${S.loaded&&!list.length?`<div class="empty"><h2>${ps.length?'Nothing here':'Start your first project'}</h2><p>${ps.length?'No projects match this filter.':'Add the client, upload the floor plan and Claude maps the rooms for you.'}</p>${ps.length?'':`<button class="btn pri" data-act="new-project">${ICON.plus}New project</button>`}</div>`:''}
+   ${list.length?`<div class="ledger" role="list"><div class="ledger-head" aria-hidden="true"><span>Stage</span><span>Client and site</span><span class="r">Quote</span><span>Progress</span><span></span></div>${list.map(row).join('')}</div>`:''}</div>`;
 }
 // ---------- project ----------
 function renderProjectScreen(p){
@@ -91,7 +93,7 @@ function stepActions(p,k){
   const A={
    zones:p.rooms.length&&zonesOK(p)?`<button class="btn" data-ui="edit-spaces">Change which spaces</button>`:'',
    rooms:inc.length?`${sample?`<button class="btn" data-act="read-all" ${S.layoutBusy?'disabled':''}>${ICON.spark}${unread?`Read ${unread} room layout${unread===1?'':'s'}`:'Re-read all layouts'}</button>`:''}${unread&&!p.layoutsSkipped?`<button class="btn ghost" data-wf="skip-layouts">Skip for now</button>`:''}`:'',
-   proposal:`<button class="btn dark" data-act="pdf" ${downloads?'':'disabled'}>${ICON.doc}Proposal PDF</button><button class="btn" data-wf="client-page" ${downloads?'':'disabled'}>Client page</button>${stageIdx(p)<2?`<button class="btn" data-wf="stage" data-v="Proposal sent">Mark as sent</button>`:''}`,
+   proposal:`<span class="narrow-only"><button class="btn dark" data-act="pdf" ${downloads?'':'disabled'}>${ICON.doc}Proposal PDF</button><button class="btn" data-wf="client-page" ${downloads?'':'disabled'}>Client page</button></span>${stageIdx(p)<2?`<button class="btn" data-wf="stage" data-v="Proposal sent">Mark as sent</button>`:''}`,
   };
   return A[k]?`<div class="sact">${A[k]}</div>`:'';
 }

@@ -373,7 +373,9 @@ function renderQuote(){
    ${avoidBox(t)}
    ${(()=>{const cs=(p.changes||[]).map((c,i)=>[c,i]).filter(([c])=>(c.tiers||[]).includes(S.tier));return cs.length?`<div class="warnbox" style="background:none"><b>Device changes in this package</b>${cs.map(([c,i])=>`<div class="row" style="justify-content:space-between;margin-top:4px"><span>${esc(c.room)}: ${c.qty?c.qty+' × ':''}${esc(shortName(c.from))} ${c.to?'→ '+esc(shortName(c.to)):'removed'}</span><button class="btn sm" data-act="undo-change" data-i="${i}">Undo</button></div>`).join('')}</div>`:'';})()}
    ${t.missing.length?`<div class="warnbox">No price found for: ${t.missing.map(esc).join(', ')}. Check the names in Settings.</div>`:''}
-   <div class="card"><table class="sumtbl">
+   <div class="qgrid">
+   <div class="card"><h3>Devices – ${TIER_META[S.tier].name}</h3><div class="sub">Prices include GST.</div><div class="tablewrap"><table class="bom"><thead><tr><th>Device · where it goes</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Amount</th></tr></thead><tbody>${groups}</tbody></table></div></div>
+   <div class="card ledger-card"><h3>Price breakdown</h3><table class="sumtbl">
     <tr><td>Devices &amp; hardware</td><td>${inr(t.hw)}</td></tr>
     <tr><td>Installation &amp; integration (${Math.round(S.settings.pricing.install*100)}%${t.instBase<t.hw?', no charge on Apple and Sonos':''})</td><td>${inr(t.install)}</td></tr>
     <tr><td><label for="disc">Discount</label> <input id="disc" type="number" min="0" max="${maxDiscPct()}" step="0.5" style="width:64px" value="${Math.round(((p.discounts||{})[S.tier]||0)*1000)/10}" data-act="disc"> %</td><td>${t.disc?'−'+inr(t.disc):'–'}</td></tr>
@@ -384,8 +386,8 @@ function renderQuote(){
     <tr class="cost"><td class="muted">Gross margin</td><td style="color:${t.marginOk?'var(--good)':'var(--bad)'}">${inr(t.margin)} · ${Math.round(t.marginPct*100)}%</td></tr>
    </table>
    <div class="muted" style="margin-top:6px">${esc(t.hubItem||'')}${t.camHubs?` + ${t.camHubs} camera/doorbell hub${t.camHubs>1?'s':''}`:''} for ${t.devices} devices · ${t.apple} Apple hub</div></div>
+   </div>
    ${custom}
-   <div class="card"><h3>Devices – ${TIER_META[S.tier].name}</h3><div class="sub">Prices include GST.</div><div class="tablewrap"><table class="bom"><thead><tr><th>Device · where it goes</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Amount</th></tr></thead><tbody>${groups}</tbody></table></div></div>
    <div class="card owner-only"><h3>Revisions</h3>${revs.length?`<div class="revs">${revs.map(v=>`<div class="rev"><b>v${v.v}</b> · ${new Date(v.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${v.label?' · '+esc(v.label):''}<ul>${v.changes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`).join('')}</div>`:'<div class="muted">Save a revision to keep this version. Generating a PDF saves one too.</div>'}</div>
   </div>`;
 }

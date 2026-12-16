@@ -30,7 +30,6 @@ function deleteProject(id){
 }
 function undoDelete(){const t=S.trash;if(!t) return;S.trash=null;S.projects.unshift(t.p);S.lastAction='__auto';saveProject(t.p,true);render();toast('Project restored.');}
 {const _rh2=renderHome;renderHome=function(){let h=_rh2();
-  h=h.replace(/<button class="pcard" data-act="open-project" data-id="([^"]+)">/g,(m,id)=>{const p=S.projects.find(x=>x.id===id)||{};return `<div class="pcard" role="button" tabindex="0" data-act="open-project" data-id="${id}"><button class="pc-menu" data-fx="menu" data-id="${id}" aria-label="Project options">⋯</button>${p.sample?'<span class="pc-sample">Sample</span>':''}`;}).replace(/<\/div><\/button>/g,'</div></div>');
   h=h.replace(/(<div class="filters">)/,`${S.trash?`<div class="trashbar">Deleted <b>${esc(S.trash.p.client||'project')}</b>. <button class="btn sm" data-fx="undo-del">Undo</button></div>`:''}$1`);
   const ns=S.projects.filter(p=>p.sample).length;
   h=h.replace(/(data-ui="filter" data-v="all">)/,`data-ui="filter" data-v="samples">Samples <span>${ns}</span></button><button class="" $1`).replace('<button class="" data-ui="filter" data-v="all">',`<button class="${S.homeFilter==='all'?'on':''}" data-ui="filter" data-v="all">`);
