@@ -57,7 +57,7 @@ function zbLines(p,T,tierRes,intra){
     const l={name:i.item.slice(0,100),description:where.slice(0,2000),quantity:i.qty,rate:Math.round(i.rate*100)/100,tax_id:(intra?(m&&m.ti)||tx.intra:(m&&m.to)||tx.inter)||undefined};
     if(m) l.item_id=m.id;else{missing++;if(i.hsn) l.hsn_or_sac=i.hsn;l.product_type='goods';}
     lines.push(l);}
-  const inst={name:'Installation and Integration',description:`${Math.round(S.settings.pricing.install*100)}% of hardware excluding Apple and Sonos products (minimum ${inr(S.settings.pricing.minInstall)})`,quantity:1,rate:Math.round(tierRes.install*100)/100,tax_id:(intra?tx.intra:tx.inter)||undefined};
+  const inst={name:'Installation and Integration',description:`${Math.round(S.settings.pricing.install*100)}% of hardware excluding Apple and Sonos products`,quantity:1,rate:Math.round(tierRes.install*100)/100,tax_id:(intra?tx.intra:tx.inter)||undefined};
   if(z.installItemId) inst.item_id=z.installItemId;else{inst.product_type='service';inst.hsn_or_sac='995461';}
   lines.push(inst);
   return {lines,missing};
