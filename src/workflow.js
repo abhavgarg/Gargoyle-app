@@ -23,7 +23,7 @@ function undo(){const p=P();if(!p) return;const h=hist(p);if(!h.undo.length){toa
 function redo(){const p=P();if(!p) return;const h=hist(p);if(!h.redo.length){toast('Nothing to redo.');return;}
   const nxt=h.redo.pop(),lab=(h.rlab||[]).pop()||'change';h.undo.push(h.last);h.lab.push(lab);h.last=nxt;h.t=0;histApply(p,nxt);toast('Redone: '+lab+'.');}
 function undoButtons(){const p=P();if(!p) return '';const h=hist(p);
-  return `<button class="btn sm undo" data-wf="undo" ${h.undo.length?'':'disabled'} title="Undo ${esc(h.lab.at(-1)||'')} (Ctrl+Z)" aria-label="Undo">↶<span class="hide-m"> Undo</span></button><button class="btn sm undo" data-wf="redo" ${h.redo.length?'':'disabled'} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>`;}
+  return `${h.undo.length?`<button class="btn sm ghost undo" data-wf="undo" title="Undo ${esc(h.lab.at(-1)||'')} (Ctrl+Z)">Undo</button>`:''}${h.redo.length?`<button class="btn sm ghost undo" data-wf="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>`:''}`;}
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='z') return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return;e.preventDefault();e.shiftKey?redo():undo();});
 // ---------- stages ----------
 const STAGE_LIST=['Enquiry','Site survey','Proposal sent','Negotiation','Won','Installed','Lost'];
@@ -58,7 +58,6 @@ function stepsOf(p){
   const inc=p.rooms.filter(r=>r.include);const si=stageIdx(p);const lost=p.stage==='Lost';
   return [
    {k:'client',n:'Client',done:!!(p.client&&p.client!=='New client')},
-   {k:'plan',n:'Floor plan',done:(p.plans||[]).some(x=>planSrc(x))},
    {k:'zones',n:'Spaces',done:p.rooms.length>0&&zonesOK(p)},
    {k:'questions',n:'Questions',done:!!p.questionsAnswered&&zonesOK(p)},
    {k:'rooms',n:'Room layouts',done:!!p.layoutsSkipped||(inc.length>0&&inc.every(r=>r.layout&&r.layout.src==='claude'))},

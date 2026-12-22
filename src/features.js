@@ -15,7 +15,7 @@ function newProjectDialog(){
 {const _nb=ntBar;ntBar=function(p){return p&&p.sample?'':_nb(p);};}
 {const _na=ntAuto;ntAuto=function(p,w){if(p&&p.sample) return;return _na(p,w);};}
 {const _rh=renderHome;renderHome=function(){const all=S.projects;S.projects=all.filter(p=>!p.sample||S.homeFilter==='samples');let h;try{h=_rh();}finally{S.projects=all;}return h;};}
-function sampleBanner(p){return p.sample?`<div class="samplebar"><span class="chip gold">Sample</span><span>This is a sample project – it stays out of your numbers, Zoho and Notion.</span><button class="btn sm dark" data-fx="activate">Make it an active project</button></div>`:'';}
+function sampleBanner(p){return p.sample?`<div class="samplebar"><span class="chip gold">Sample</span><span>Not counted in your numbers, Zoho or Notion.</span><button class="btn sm dark" data-fx="activate">Make it an active project</button></div>`:'';}
 {const _ps=renderProjectScreen;renderProjectScreen=function(p){return _ps(p).replace('<div class="shead">',sampleBanner(p)+'<div class="shead">');};}
 // ---------- delete ----------
 function deleteDialog(p){
@@ -63,7 +63,7 @@ function curtainTab(p){
   const sel=(r,i,k,opts,v)=>`<select data-cur="${r.id}" data-i="${i}" data-k="${k}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
   const inp=(r,i,k,v,ph,type)=>`<input type="${type||'number'}" min="0" step="0.5" inputmode="decimal" value="${esc(v||'')}" placeholder="${ph||''}" data-cur="${r.id}" data-i="${i}" data-k="${k}">`;
   if(!rs.length) return `<div class="card"><h3>Curtain measurements</h3><div class="muted">No curtain openings in this project. Add openings to a room in the room editor first.</div></div>`;
-  return `<div class="card"><div class="row" style="flex-wrap:wrap;gap:10px"><div style="flex:1;min-width:220px"><h3>Curtain measurements</h3><div class="sub">Measure each window or balcony door for the track and curtain order. Measured widths replace the plan estimate in the quote.</div></div>
+  return `<div class="card"><div class="row" style="flex-wrap:wrap;gap:10px"><div style="flex:1;min-width:220px"><div class="sub">Measured widths replace the plan estimate in the quote.</div></div>
    <div class="seg">${Object.keys(CU).map(k=>`<button class="${u===k?'on':''}" data-fx="cunit" data-v="${k}">${CU[k]}</button>`).join('')}</div>
    <button class="btn dark" data-fx="curtain-pdf" ${downloads?'':'disabled'}>${ICON.doc}Curtain order PDF</button></div></div>
   ${rs.map(r=>{const C=r.curtains||[];return `<div class="card curtroom"><div class="row"><h3 style="flex:1">${esc(r.name)}</h3><span class="muted">${esc(motor(r))}</span>
@@ -96,7 +96,7 @@ async function makeCurtainOrder(p){
 }
 // install step: tabs for the survey and curtains
 {const _is=installStep;installStep=function(p){const tab=S.surveyTab||'survey';const n=curtainRooms(p).reduce((s,r)=>s+(+r.open||0),0);const done=curtainRooms(p).reduce((s,r)=>s+(r.curtains||[]).slice(0,+r.open||0).filter(c=>+c.w>0).length,0);
-  const tabs=`<div class="subtabs"><button class="${tab==='survey'?'on':''}" data-fx="stab" data-v="survey">Site survey</button><button class="${tab==='curtains'?'on':''}" data-fx="stab" data-v="curtains">Curtains${n?` <span>${done}/${n}</span>`:''}</button></div>`;
+  const tabs=`<div class="subtabs"><button class="${tab==='survey'?'on':''}" data-fx="stab" data-v="survey">Site survey <span>${p.rooms.filter(r=>r.include&&r.survey&&r.survey.done).length}/${p.rooms.filter(r=>r.include).length}</span></button><button class="${tab==='curtains'?'on':''}" data-fx="stab" data-v="curtains">Curtains${n?` <span>${done}/${n}</span>`:''}</button></div>`;
   const full=_is(p);const head=full.slice(0,full.indexOf('</div></div>')+12);
   return head+tabs+(tab==='curtains'?curtainTab(p):full.slice(head.length));};}
 // ---------- rooms step: hubs and whole-house items as their own groups ----------
@@ -109,8 +109,7 @@ async function makeCurtainOrder(p){
   return h.replace('<div class="rgrid">','<div class="rgrid">'+cards);};}
 function groupCard(g,res){const G=S.settings.pricing.gst;const rp=roomPrice(g.its,res);
   return `<div class="card"><div class="row"><h3 style="flex:1">${esc(g.name)}${rp?` <span class="zprice">${inr(rp.total)} <small>incl. GST</small></span>`:''}</h3></div>
-   <div class="sub">${g.name==='Hubs'?'The hubs serve the whole home, so they are priced on their own rather than inside a room.':'Items that serve the whole home rather than one room.'}</div>
-   <table class="bom" style="margin-top:10px"><thead><tr><th>Device</th><th class="r">Qty</th><th class="r">Unit incl. GST</th><th class="r">Amount</th></tr></thead><tbody>${g.its.map(i=>`<tr><td>${esc(cleanName(i.item))}</td><td class="r">${i.qty}</td><td class="r">${inr(i.rate*(1+G))}</td><td class="r">${inr(i.qty*i.rate*(1+G))}</td></tr>`).join('')}</tbody></table></div>`;}
+   <table class="bom" style="margin-top:10px"><thead><tr><th>Device</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>${g.its.map(i=>`<tr><td>${esc(cleanName(i.item))}</td><td class="r">${i.qty}</td><td class="r">${inr(i.qty*i.rate*(1+G))}</td></tr>`).join('')}</tbody></table></div>`;}
 // ---------- events ----------
 document.addEventListener('click',e=>{const a=e.target.closest('[data-fx],[data-roomplan-del]');if(!a) return;e.preventDefault();e.stopPropagation();const p=P();
   if(a.dataset.roomplanDel){const r=p.rooms.find(x=>x.id===a.dataset.roomplanDel);if(r){S.lastAction='remove room plan';delete r.plan;if(r.layout&&r.layout.from==='room') delete r.layout;S.layoutTried[r.id]=0;saveProject(p);render();}return;}

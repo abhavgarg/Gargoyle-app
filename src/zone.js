@@ -206,24 +206,21 @@ function renderZoneView(p,room){
   const busy=S.layoutBusy===room.id;
   if(!room.layout&&!busy&&sample&&(room.box||room.plan)&&!S.layoutTried[room.id]){S.layoutTried[room.id]=1;setTimeout(()=>readLayout(room),0);}
   const legend=legendRows(items,place);
-  return `<div class="card zonecard"><div class="row"><h3 style="flex:1">${esc(room.name)} – zone view${(()=>{const rp=room.include&&roomPrice(items,r[t]);return rp?` <span class="zprice">${inr(rp.total)} <small>incl. GST</small></span>`:'';})()}</h3>
-   ${busy?'<span class="busy"><span class="spin"></span>Claude is reading the room…</span>':`<span class="pill ${room.layout&&room.layout.src==='claude'?'good':''}">${room.layout&&room.layout.src==='claude'?(room.layout.from==='room'?'Read from room plan':'Read from floor plan'):'Estimated layout'}</span>`}
+  return `<div class="card zonecard"><div class="row"><h3 style="flex:1">${esc(room.name)}${(()=>{const rp=room.include&&roomPrice(items,r[t]);return rp?` <span class="zprice">${inr(rp.total)} <small>incl. GST</small></span>`:'';})()}</h3>
+   ${busy?'<span class="busy"><span class="spin"></span>Claude is reading the room…</span>':(room.layout&&room.layout.src==='claude'?'':'<span class="muted">Estimated layout</span>')}
    ${sample&&(room.box||room.plan)&&!busy?`<button class="btn sm" data-act="relayout" data-id="${room.id}">${room.layout?'Re-read':'Read with Claude'}</button>`:''}
    <label class="btn sm" title="Upload a plan or photo of just this room for a better layout">${ICON.upload}${room.plan?'Replace room plan':'Add room plan'}<input type="file" accept="image/*,application/pdf" data-roomplan="${room.id}" hidden></label></div>
-   <div class="seg" style="margin:6px 0 10px">${tiers.map(k=>`<button class="${k===t?'on':''}" data-act="tier" data-t="${k}">${TIER_META[k].name}</button>`).join('')}</div>
    ${room.include?'':'<div class="warnbox">This space is not included in the quote. Switch on Automate to see devices here.</div>'}
-   <div class="zonegrid"><div class="zonedraw">${zoneSVG(room,L,items,place,{interactive:true})}${zoneLegend(items)}<div class="muted dragtip">Drag a device to move it${room.pos&&Object.keys(room.pos).length?` · <a href="#" data-wf="pos-reset" data-id="${room.id}">Reset positions</a>`:''}</div></div>${room.plan&&planSrc(room.plan)?`<div class="zonecrop"><img src="${planSrc(room.plan)}" alt="Room plan" style="width:100%;display:block"><div class="muted" style="text-align:center">Room plan · <a href="#" data-roomplan-del="${room.id}">Remove</a></div></div>`:room.box?`<div class="zonecrop">${cropSVG(room,plan)}<div class="muted" style="text-align:center">From the floor plan</div></div>`:''}</div>
+   <div class="zonegrid"><div class="zonedraw">${zoneSVG(room,L,items,place,{interactive:true})}<div class="muted dragtip">Drag a device to move it${room.pos&&Object.keys(room.pos).length?` · <a href="#" data-wf="pos-reset" data-id="${room.id}">Reset positions</a>`:''}</div></div>${room.plan&&planSrc(room.plan)?`<div class="zonecrop"><img src="${planSrc(room.plan)}" alt="Room plan" style="width:100%;display:block"><div class="muted" style="text-align:center">Room plan · <a href="#" data-roomplan-del="${room.id}">Remove</a></div></div>`:room.box?`<div class="zonecrop">${cropSVG(room,plan)}<div class="muted" style="text-align:center">From the floor plan</div></div>`:''}</div>
    ${legend.length?(()=>{const G=S.settings.pricing.gst;const rp=roomPrice(items,r[t]);const hubs=items.some(i=>i.code==='H'||i.code==='A');
-     return `<table class="bom" style="margin-top:10px"><thead><tr><th>Mark</th><th>Device</th><th class="r">Qty</th><th class="r">Unit incl. GST</th><th class="r">Amount</th></tr></thead><tbody>${legend.map(l=>`<tr><td><span class="zmark" style="background:${/^S\d$/.test(l.code)||l.code==='R'?ZC.switch:(ZC[l.area]||ZC.other)}">${l.code}</span></td><td>${esc(l.name)}<div class="where">${esc(l.where)}</div></td><td class="r">${l.qty}</td><td class="r">${inr(l.rate*(1+G))}</td><td class="r">${inr(l.qty*l.rate*(1+G))}</td></tr>`).join('')}</tbody></table>
-     ${rp?`<table class="sumtbl" style="margin-top:8px"><tbody>
+     return `<table class="bom" style="margin-top:10px"><thead><tr><th>Mark</th><th>Device</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>${legend.map(l=>`<tr><td><span class="zmark" style="background:${/^S\d$/.test(l.code)||l.code==='R'?ZC.switch:(ZC[l.area]||ZC.other)}">${l.code}</span></td><td>${esc(l.name)}<div class="where">${esc(l.where)}</div></td><td class="r">${l.qty}</td><td class="r">${inr(l.qty*l.rate*(1+G))}</td></tr>`).join('')}</tbody></table>
+     ${rp?fold('roomprice','How this price is made up',`<table class="sumtbl"><tbody>
       <tr><td>Devices (before GST)</td><td>${inr(rp.hw)}</td></tr>
       <tr><td>Installation share</td><td>${inr(rp.install)}</td></tr>
       ${rp.disc?`<tr><td>Discount share</td><td>−${inr(rp.disc)}</td></tr>`:''}
       <tr><td>Before GST</td><td>${inr(rp.taxable)}</td></tr>
       <tr><td>GST @ ${G*100}%</td><td>${inr(rp.gst)}</td></tr>
-      <tr class="tot"><td>${esc(room.name)} total incl. GST</td><td>${inr(rp.total)}</td></tr></tbody></table>
-      <div class="muted" style="margin-top:4px">${Math.round(rp.share*100)}% of the ${esc(TIER_META[t].name)} package (${inr(r[t].total)}). Installation is shared out in proportion to device cost.</div>`:''}`;})():''}
-   <div class="muted" style="margin-top:6px">Positions are recommendations from the plan; confirm them at the site survey.</div></div>`;
+      <tr class="tot"><td>${esc(room.name)} total incl. GST</td><td>${inr(rp.total)}</td></tr></tbody></table>`):''}`;})():''}</div>`;
 }
 async function svgToPng(svg,scale){
   const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});

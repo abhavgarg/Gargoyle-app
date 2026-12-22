@@ -227,35 +227,26 @@ function renderPlan(p){
   const tools=src?`<div class="row">${S.busy?`<div class="busy"><span class="spin"></span>${esc(S.busy)}</div>`:`<button class="btn pri" data-act="map" ${sample?'':'disabled'}>${ICON.spark}${rooms.length?'Re-map zones':'Map zones with Claude'}</button>
     <button class="btn ${S.draw?'pri':''}" data-act="draw">${ICON.square}${S.draw?'Drag on the plan…':'Draw a zone'}</button>
     <label class="btn">${ICON.upload}Replace plan<input type="file" accept="image/*,application/pdf" data-act="upload-plan" hidden></label>`}</div>`:'';
-  const ask=renderZonePrompt(p,rooms);
   const sel=p.rooms.find(r=>r.id===S.sel);
-  return `${floors}${tools}${planHtml}${src?legend:''}${ask}${sel&&zonesOK(p)&&!S.noZV?renderZoneView(p,sel):''}${sel?renderRoomEditor(sel):''}${rooms.length?renderZoneTable(p,rooms):''}`;
+  return `${floors}${tools}${planHtml}${src?legend:''}${sel?renderRoomEditor(sel):''}${rooms.length?renderZoneTable(p,rooms):''}`;
 }
-function renderZonePrompt(p,rooms){
-  if(!rooms.length) return '';
-  if(!zonesOK(p)){
-    const groups=[1,2,3,4].map(i=>{const rs=p.rooms.filter(r=>prioOf(r.type)===i);if(!rs.length) return '';
-      return `<div class="grp"><h4><span class="prio" style="background:${PRIO[i].c}"></span>${PRIO[i].n} <span class="muted">(${rs.filter(r=>r.include).length}/${rs.length})</span>
-      <button class="btn sm ghost" data-act="grp" data-p="${i}" data-on="1">All</button><button class="btn sm ghost" data-act="grp" data-p="${i}" data-on="0">None</button></h4>
-      <div class="chkgrid">${rs.map(r=>`<label class="chk"><input type="checkbox" data-act="inc" data-id="${r.id}" ${r.include?'checked':''}>${esc(r.name)}</label>`).join('')}</div></div>`;}).join('');
-    return `<div class="card"><h3>Which spaces should be automated?</h3><div class="sub">Essential and Recommended spaces are ticked. Tap a zone on the plan or tick it here.</div>${groups}
-    <div class="row" style="margin-top:12px"><button class="btn pri" data-act="confirm-zones">Confirm ${p.rooms.filter(r=>r.include).length} spaces</button></div></div>`;
-  }
-  if(!p.questionsAnswered) return renderQuestions(p);
-  return '';
+const qrow=(label,hint,control,after)=>`<div class="qrow"><div class="ql"><b>${label}</b>${hint?`<span>${hint}</span>`:''}</div><div class="qc">${control}</div>${after||''}</div>`;
+function renderQuestions(p,t){
+  const ex=p.extras;const cur=k=>!ex[k]||!ex[k].on?'off':TIERS.filter(t=>(ex[k].tiers||[]).includes(t)).join(',');
+  const opt=[['off','No'],['High','Signature only'],['Mid,High','Comfort and Signature'],['Select,Mid,High','Select and above'],['Low,Plus,Select,Mid,High','All packages']];
+  const showSel=tiersOn(p).includes('Select');const home=S.settings.business.state;const st=p.clientState||home;
+  const pick=(k,lab)=>{const c=cur(k);let o=opt.filter(([v])=>v!=='Select,Mid,High'||showSel||c===v);if(!o.some(([v])=>v===c)) o=o.concat([[c,c.split(',').map(x=>TIER_META[x]?TIER_META[x].name:x).join(' and ')]]);
+    return `<select data-exq="${k}" aria-label="${esc(lab)}">${o.map(([v,l])=>`<option value="${v}" ${c===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;};
+  return `<div class="card qlist">
+  ${EXTRAS.map(([k,lab,hint])=>qrow(lab,hint,pick(k,lab),k==='vrf'&&cur(k)!=='off'?`<div class="qx"><label class="f">Brand of the client's VRF system${vrfBrandSel(p)}</label>${!(p.vrf&&p.vrf.brand)?'<div class="errbox">Confirm the VRF brand before quoting.</div>':`<div class="muted">${esc(VRF_TXT)}</div>`}</div>`:'')).join('')}
+  ${hubCard(p,t)}
+  ${p.rooms.some(r=>r.include&&r.retro)?qrow('Circuit box','For the relays in retrofit rooms. The client supplies it.',`<div class="seg"><button class="${(p.boxPer||'floor')==='floor'?'on':''}" data-boxper="floor">One per floor</button><button class="${p.boxPer==='room'?'on':''}" data-boxper="room">One per room</button></div>`):''}
+  ${qrow("Client's state",'Sets CGST and SGST, or IGST',`<select data-stq aria-label="Client's state"><option value="${esc(home)}" ${st===home?'selected':''}>${esc(home)}</option><option value="Other" ${st!==home?'selected':''}>Another state</option></select>`)}
+  </div>${!(ex.vrf&&ex.vrf.on)?vrfCard(p,t):''}`;
 }
-function renderQuestions(p){
-  const ex=p.extras;const opt=[['off','No'],['High','Signature only'],['Mid,High','Comfort + Signature'],['Select,Mid,High','Select and above'],['Low,Plus,Select,Mid,High','All packages']];
-  const cur=k=>!ex[k]||!ex[k].on?'off':TIERS.filter(t=>(ex[k].tiers||[]).includes(t)).join(',');
-  return `<div class="card"><h3>A few questions before the quote</h3><div class="sub">These items are added only when the client asks.</div>
-  ${EXTRAS.map(([k,lab,hint])=>`<div class="q"><label class="lab">${lab} <span class="muted">– ${hint}</span></label><div class="seg">${opt.map(([v,l])=>`<button class="${cur(k)===v?'on':''}" data-act="extra" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>${k==='vrf'&&cur(k)!=='off'?`<label class="f" style="margin-top:8px;max-width:320px">Brand of the client's VRF system – confirm with the client${vrfBrandSel(p)}</label>${!(p.vrf&&p.vrf.brand)?'<div class="errbox">Confirm the VRF brand before quoting.</div>':''}`:''}</div>`).join('')}
-  <div class="q"><label class="lab">Retrofit rooms <span class="muted">– client keeps own lights and switches (relays behind them)</span></label><div class="chkgrid">${p.rooms.filter(r=>r.include).map(r=>`<label class="chk"><input type="checkbox" data-act="retro" data-id="${r.id}" ${r.retro?'checked':''}>${esc(r.name)}</label>`).join('')}</div></div>
-  <div class="q"><label class="lab">RGB lighting <span class="muted">– colour strip lights for ambience (on by default in a den or theatre)</span></label><div class="chkgrid">${p.rooms.filter(r=>r.include).map(r=>`<label class="chk"><input type="checkbox" data-act="rgb" data-id="${r.id}" ${rgbOn(r)?'checked':''}>${esc(r.name)}</label>`).join('')}</div></div>
-  <div class="q"><label class="lab">Existing hubs <span class="muted">– does the client already have an Aqara hub or an Apple Home hub (Apple TV / HomePod)?</span></label><div class="seg">${[['add','No – include both'],['aqara','Has Aqara hub'],['apple','Has Apple hub'],['both','Has both']].map(([v,l])=>{const H=p.hubs||{};const cur=H.aqara==='existing'&&H.apple==='existing'?'both':H.aqara==='existing'?'aqara':H.apple==='existing'?'apple':'add';return `<button class="${cur===v?'on':''}" data-hubq="${v}">${l}</button>`;}).join('')}</div></div>
-  ${p.rooms.some(r=>r.include&&r.retro)?`<div class="q"><label class="lab">Dedicated circuit box <span class="muted">– houses the relays and drivers; supplied by the client</span></label><div class="seg"><button class="${(p.boxPer||'floor')==='floor'?'on':''}" data-boxper="floor">One per floor</button><button class="${p.boxPer==='room'?'on':''}" data-boxper="room">One per room</button></div></div>`:''}
-  <div class="q"><label class="lab">Client's state <span class="muted">– sets CGST + SGST or IGST</span></label><div class="seg"><button class="${(p.clientState||S.settings.business.state)===S.settings.business.state?'on':''}" data-act="state" data-v="${esc(S.settings.business.state)}">${esc(S.settings.business.state)}</button><button class="${(p.clientState||S.settings.business.state)!==S.settings.business.state?'on':''}" data-act="state" data-v="Other">Another state</button></div></div>
-  <div class="row" style="margin-top:10px"><button class="btn pri" data-act="answer">See the quote</button></div></div>`;
-}
+document.addEventListener('change',e=>{const el=e.target;const p=P();if(!p) return;
+  if(el.matches('[data-exq]')){const k=el.dataset.exq,v=el.value;S.lastAction='extras';p.extras[k]=v==='off'?{on:false,tiers:(p.extras[k]||{}).tiers||['High']}:{on:true,tiers:v.split(',').concat(p.customOn?['Custom']:[])};saveProject(p);render();}
+  if(el.matches('[data-stq]')){S.lastAction="client's state";p.clientState=el.value;saveProject(p);render();}});
 function roomFields(r){
   const types=roomTypes().map(t=>`<option ${t===r.type?'selected':''}>${esc(t)}</option>`).join('');
   return `<div class="fgrid">
@@ -269,25 +260,24 @@ function roomFields(r){
    <label class="f">Size on plan<input type="text" value="${esc(r.dims||'')}" data-room="${r.id}" data-k="dims"></label>
   </div>`;
 }
-function renderRoomEditor(r){
-  return `<div class="card"><div class="row"><h3 style="flex:1"><span class="prio" style="background:${PRIO[prioOf(r.type)].c}"></span>${esc(r.name)}</h3>
-  <label class="switch"><input type="checkbox" data-act="inc" data-id="${r.id}" ${r.include?'checked':''}>Automate</label>
+function renderRoomEditor(r,folded){
+  const tog=`<label class="switch"><input type="checkbox" data-act="inc" data-id="${r.id}" ${r.include?'checked':''}>Include</label>
   <label class="switch"><input type="checkbox" data-act="retro" data-id="${r.id}" ${r.retro?'checked':''}>Retrofit</label>
-  <label class="switch"><input type="checkbox" data-act="rgb" data-id="${r.id}" ${rgbOn(r)?'checked':''}>RGB lighting</label>
-  <button class="btn sm danger" data-act="del-room" data-id="${r.id}">Delete</button><button class="btn sm ghost" data-act="desel">Close</button></div>
-  <div class="sub">${PRIO[prioOf(r.type)].n}${r.survey&&r.survey.done?' · surveyed':''}</div>${roomFields(r)}</div>`;
+  <label class="switch"><input type="checkbox" data-act="rgb" data-id="${r.id}" ${rgbOn(r)?'checked':''}>RGB lighting</label>`;
+  const del=`<button class="btn sm ghost del" data-act="del-room" data-id="${r.id}">Delete space</button>`;
+  if(folded) return fold('room','Edit this room',`<div class="row edrow">${tog}<span class="spacer"></span>${del}</div>${roomFields(r)}`);
+  return `<div class="card"><div class="row edrow"><h3 style="flex:1">${esc(r.name)}</h3>${tog}</div>${roomFields(r)}<div class="row edrow">${del}<span class="spacer"></span><button class="btn sm" data-act="desel">Done</button></div></div>`;
 }
 function renderZoneTable(p,rooms){
-  const types=roomTypes();
-  return `<div class="card"><div class="row"><h3 style="flex:1">Zones on this floor</h3>${zonesOK(p)&&sample?`<button class="btn sm" data-act="read-all" ${S.layoutBusy?'disabled':''}>${ICON.spark}Read all room layouts</button>`:''}<button class="btn sm" data-act="add-room">${ICON.plus}Add without drawing</button></div>
-  <div class="tablewrap"><table class="ztable"><thead><tr><th>Auto</th><th>Space</th><th>Type</th><th>Lights</th><th>Circuits</th><th>Curtains</th><th>Width ft</th><th>Retrofit</th><th>RGB</th></tr></thead><tbody>
+  const types=roomTypes();const onPlan=!!planSrc((p.plans||[]).find(x=>x.floor===S.floor));
+  return `<div class="card">  <div class="tablewrap"><table class="ztable"><thead><tr><th>Include</th><th>Space</th><th>Type</th><th>Lights</th><th>Circuits</th><th>Curtains</th><th>Width ft</th><th>Retrofit</th><th>RGB</th></tr></thead><tbody>
   ${rooms.map(r=>`<tr class="${r.include?'':'off'} ${S.sel===r.id?'sel':''}"><td><input type="checkbox" data-act="inc" data-id="${r.id}" ${r.include?'checked':''} aria-label="Automate ${esc(r.name)}"></td>
-   <td><span class="prio" style="background:${PRIO[prioOf(r.type)].c}"></span><a href="#" data-act="zone" data-id="${r.id}">${esc(r.name)}</a>${r.dims?`<div class="muted" style="font-size:11.5px">${esc(r.dims)}</div>`:''}</td>
+   <td>${onPlan?`<span class="prio" style="background:${PRIO[prioOf(r.type)].c}"></span>`:''}<a href="#" data-act="zone" data-id="${r.id}">${esc(r.name)}</a>${r.dims?`<div class="muted" style="font-size:11.5px">${esc(r.dims)}</div>`:''}</td>
    <td><select data-room="${r.id}" data-k="type">${types.map(t=>`<option ${t===r.type?'selected':''}>${esc(t)}</option>`).join('')}</select></td>
    <td><input type="number" min="0" value="${r.lights}" data-room="${r.id}" data-k="lights"></td><td><input type="number" min="0" value="${r.circ}" data-room="${r.id}" data-k="circ"></td>
    <td><input type="number" min="0" value="${r.open}" data-room="${r.id}" data-k="open"></td><td><input type="number" min="0" step="0.5" value="${r.width||0}" data-room="${r.id}" data-k="width"></td>
    <td><input type="checkbox" data-act="retro" data-id="${r.id}" ${r.retro?'checked':''}></td><td><input type="checkbox" data-act="rgb" data-id="${r.id}" ${rgbOn(r)?'checked':''} aria-label="RGB lighting in ${esc(r.name)}"></td></tr>`).join('')}
-  </tbody></table></div></div>`;
+  </tbody></table></div><button class="btn sm ghost addrow" data-act="add-room">${ICON.plus}Add a space</button></div>`;
 }
 function vrfSurvey(p){
   let r;try{r=calc(p);}catch(e){return '';}if(!tiersOn(p).some(k=>r[k].hasVrf)) return '';const V=p.vrf||{};
@@ -311,11 +301,8 @@ function boxSurvey(p){
 function renderSurvey(p){
   const rs=p.rooms.filter(r=>r.include);const done=rs.filter(r=>r.survey&&r.survey.done).length;
   if(!rs.length) return `<div class="card"><h3>Site survey</h3><div class="sub">Choose the spaces to automate on the plan first.</div></div>`;
-  return `<div class="card"><div class="row"><h3 style="flex:1">Site survey</h3><span class="pill ${done===rs.length?'good':''}">${done} of ${rs.length} surveyed</span></div>
-   <div class="prog" style="margin-top:8px"><i style="width:${Math.round(done/rs.length*100)}%"></i></div>
-   <div class="sub" style="margin-top:8px">Survey values replace the floor-plan estimates. Once every space is surveyed the proposal says "Surveyed".</div></div>
-  ${boxSurvey(p)}${vrfSurvey(p)}
-  ${rs.map(r=>{const s=r.survey||{};return `<details class="sroom" ${S.openSurvey===r.id?'open':''} data-sid="${r.id}"><summary><span class="prio" style="background:${PRIO[prioOf(r.type)].c}"></span><b>${esc(r.name)}</b>${s.done?'<span class="pill good">Surveyed</span>':(s.neutral==='No'?'<span class="pill bad">No neutral</span>':'<span class="pill">To do</span>')}</summary>
+  return `${boxSurvey(p)}${vrfSurvey(p)}
+  ${rs.map(r=>{const s=r.survey||{};return `<details class="sroom" ${S.openSurvey===r.id?'open':''} data-sid="${r.id}"><summary><b>${esc(r.name)}</b>${s.done?'<span class="pill good">Surveyed</span>':(s.neutral==='No'?'<span class="pill bad">No neutral</span>':'')}</summary>
    <div class="sbody">
     <div class="fgrid">
      <label class="f">Neutral wire at switchboard<select data-sv="${r.id}" data-k="neutral">${['','Yes','No'].map(v=>`<option value="${v}" ${s.neutral===v?'selected':''}>${v||'Not checked'}</option>`).join('')}</select></label>
@@ -335,10 +322,10 @@ function hubCard(p,t){
   const H=p.hubs||{};const sel=(k,v)=>`<select data-hub="${k}">${[['add','Gargoyle supplies it'],['existing','Client already has one'],['none','Not included']].map(([x,l])=>`<option value="${x}" ${(H[k]||'add')===x?'selected':''}>${l}</option>`).join('')}</select>`;
   const err=(t.hubMissing||[]).map(k=>`<div class="errbox"><b>${k==='aqara'?'No Aqara hub':'No Apple Home hub'} in this quote.</b> ${k==='aqara'?'An Aqara hub is needed to connect the switches and sensors.':'An Apple Home hub is needed for Apple Home, Siri and remote access.'} Does the client already have one?
     <div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" data-hubset="${k}" data-v="existing">Yes – client has one</button><button class="btn sm pri" data-hubset="${k}" data-v="add">No – add a hub</button></div></div>`).join('');
-  return `<div class="hubcard"><div class="row" style="gap:8px;flex-wrap:wrap"><b style="flex:1">Hubs – required for every project</b></div>
-   <div class="kv" style="margin-top:6px"><label class="f">Aqara hub${sel('aqara')}</label>${H.aqara==='existing'?`<label class="f">Client's Aqara hub model<input type="text" value="${esc(H.aqaraModel||'')}" placeholder="e.g. M2, M3" data-hubm="aqaraModel"></label>`:''}
-   <label class="f">Apple Home hub${sel('apple')}</label>${H.apple==='existing'?`<label class="f">Client's Apple hub<input type="text" value="${esc(H.appleModel||'')}" placeholder="e.g. Apple TV 4K, HomePod" data-hubm="appleModel"></label>`:''}</div>
-   ${(t.hubNotes||[]).length?`<div class="muted" style="margin-top:4px">${t.hubNotes.map(esc).join(' · ')}</div>`:''}${err}</div>`;
+  const model=(k,l,ph)=>H[k]==='existing'?`<div class="qx"><label class="f">${l}<input type="text" value="${esc(H[k+'Model']||'')}" placeholder="${ph}" data-hubm="${k}Model"></label></div>`:'';
+  return qrow('Aqara hub','Connects the switches and sensors',sel('aqara'),model('aqara',"Client's Aqara hub model",'e.g. M2, M3'))
+   +qrow('Apple Home hub','Apple TV or HomePod, for Siri and remote access',sel('apple'),model('apple',"Client's Apple hub",'e.g. Apple TV 4K, HomePod'))
+   +((t.hubNotes||[]).length?`<div class="muted">${t.hubNotes.map(esc).join('. ')}</div>`:'')+err;
 }
 function vrfBrandSel(p){const V=p.vrf||{};const known=VRF_BRANDS.includes(V.brand);
   return `<select data-vrf="brand"><option value="">Choose the brand…</option>${VRF_BRANDS.map(b=>`<option ${(known?V.brand:(V.brand?'Other':''))===b?'selected':''}>${b}</option>`).join('')}</select>${V.brand&&!known||V.brand==='Other'?`<input type="text" value="${esc(known?'':V.brand)}" placeholder="Brand name" data-vrf="brandOther" style="margin-top:6px">`:''}`;}
@@ -359,22 +346,24 @@ function renderQuote(){
   if(!inc.length) return `<div class="qsec" style="padding-top:16px"><h2 style="font-size:18px">Quote</h2><div class="muted">Map the zones and choose the spaces to automate.</div></div>`;
   const r=calc(p);const tiers=tiersOn(p);if(!tiers.includes(S.tier)) S.tier='Low';const t=r[S.tier];
   const allSurveyed=inc.every(x=>x.survey&&x.survey.done);
-  const cards=tiers.map(k=>{const x=r[k];return `<div class="tcard ${k===S.tier?'on':''}" data-act="tier" data-t="${k}" role="button" tabindex="0"><span class="tn">${TIER_META[k].name}</span><span class="tl">${TIER_META[k].sub}</span><span class="tt">${inr(x.total)}</span><span class="tx">incl. GST</span><span class="mg cost"><span class="pill ${x.marginOk?'good':'bad'}">${Math.round(x.marginPct*100)}% margin</span></span></div>`;}).join('');
-  const gstRows=t.intra?`<tr><td>CGST @ ${S.settings.pricing.gst*50}%</td><td>${inr(t.gst/2)}</td></tr><tr><td>SGST @ ${S.settings.pricing.gst*50}%</td><td>${inr(t.gst/2)}</td></tr>`:`<tr><td>IGST @ ${S.settings.pricing.gst*100}%</td><td>${inr(t.gst)}</td></tr>`;
+  const cards=tiers.map(k=>{const x=r[k];return `<div class="tcard ${k===S.tier?'on':''}" data-act="tier" data-t="${k}" role="button" tabindex="0"><span class="tn">${TIER_META[k].name}</span><span class="tl">${TIER_META[k].sub}</span><span class="tt">${inr(x.total)}</span><span class="mg cost"><span class="pill ${x.marginOk?'good':'bad'}">${Math.round(x.marginPct*100)}% margin</span></span></div>`;}).join('');
+  const gstRows=`<tr><td>GST @ ${Math.round(S.settings.pricing.gst*100)}%</td><td>${inr(t.gst)}</td></tr>`;
   const groups=AREA_ORDER.map(a=>{const its=t.items.filter(i=>i.area===a);if(!its.length) return '';
-    return `<tr class="cat"><td colspan="4">${esc(AREA_NAME[a]||a)}</td></tr>`+its.map(i=>`<tr><td>${swapCell(i)}<div class="where">${Object.entries(i.place).map(([k,v])=>esc(k)+(v!==1||/TRACK/.test(i.item)?' '+v+(/TRACK/.test(i.item)?' ft':''):'')).join(' · ')}</div></td><td class="r">${i.qty}</td><td class="r">${inr(i.rate*(1+S.settings.pricing.gst))}</td><td class="r">${inr(i.qty*i.rate*(1+S.settings.pricing.gst))}</td></tr>`).join('');}).join('');
+    return `<tr class="cat"><td colspan="4">${esc(AREA_NAME[a]||a)}</td></tr>`+its.map(i=>`<tr><td>${swapCell(i)}<div class="where">${Object.entries(i.place).filter(([k])=>k!=='Hubs').map(([k,v])=>esc(k)+(v!==1||/TRACK/.test(i.item)?' '+v+(/TRACK/.test(i.item)?' ft':''):'')).join(' · ')}</div></td><td class="r">${i.qty}</td><td class="r">${inr(i.rate*(1+S.settings.pricing.gst))}</td><td class="r">${inr(i.qty*i.rate*(1+S.settings.pricing.gst))}</td></tr>`).join('');}).join('');
   const custom=p.customOn?`<div class="card"><div class="row"><h3 style="flex:1">Custom package</h3><button class="btn sm ghost" data-act="custom-off">Remove</button></div><div class="sub">Pick which package each area comes from.</div>
     <div class="custom-grid">${AREAS.map(([a,lab])=>`<span>${a==='hubs'?'Apple hub':lab}</span><select data-custom="${a}">${(a==='hubs'?['Low','Mid','High']:['None',...TIERS]).map(v=>`<option value="${v}" ${(p.custom[a]||'Mid')===v?'selected':''}>${v==='None'?'Not included':TIER_META[v].name}</option>`).join('')}</select>`).join('')}</div></div>`:'';
   const revs=(p.revisions||[]).slice().reverse();
-  return `<div class="qhead"><h2>Quote</h2>${allSurveyed?'<span class="pill good">Surveyed</span>':'<span class="pill">Estimated from plan</span>'}${p.customOn?'':`<button class="btn sm" data-act="custom-on">${ICON.plus}Custom package</button>`}</div>
+  const is=issues(p).filter(([,k])=>k!=='proposal');
+  return `${is.length?`<div class="issues">${is.map(([m,k])=>`<button data-ui="step" data-k="${k}"><span>!</span>${esc(m)}</button>`).join('')}</div>`:''}
   <div class="tiers" style="--n:${tiers.length}">${cards}</div>
+  <div class="under">${packagesCard(p)}<span class="tnote">All prices include GST</span></div>
   <div class="qsec">
    ${t.items.some(i=>i.area==='ambience'&&/Strip/.test(i.item))?`<div class="muted">Strip light prices are for one standard roll per room and may vary with the length of strip needed.</div>`:''}
    ${avoidBox(t)}
    ${(()=>{const cs=(p.changes||[]).map((c,i)=>[c,i]).filter(([c])=>(c.tiers||[]).includes(S.tier));return cs.length?`<div class="warnbox" style="background:none"><b>Device changes in this package</b>${cs.map(([c,i])=>`<div class="row" style="justify-content:space-between;margin-top:4px"><span>${esc(c.room)}: ${c.qty?c.qty+' × ':''}${esc(shortName(c.from))} ${c.to?'→ '+esc(shortName(c.to)):'removed'}</span><button class="btn sm" data-act="undo-change" data-i="${i}">Undo</button></div>`).join('')}</div>`:'';})()}
    ${t.missing.length?`<div class="warnbox">No price found for: ${t.missing.map(esc).join(', ')}. Check the names in Settings.</div>`:''}
    <div class="qgrid">
-   <div class="card"><h3>Devices – ${TIER_META[S.tier].name}</h3><div class="sub">Prices include GST.</div><div class="tablewrap"><table class="bom"><thead><tr><th>Device · where it goes</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Amount</th></tr></thead><tbody>${groups}</tbody></table></div></div>
+   <div class="card"><h3>${TIER_META[S.tier].name} devices</h3><div class="tablewrap"><table class="bom"><thead><tr><th>Device</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Amount</th></tr></thead><tbody>${groups}</tbody></table></div></div>
    <div class="card ledger-card"><h3>Price breakdown</h3><table class="sumtbl">
     <tr><td>Devices &amp; hardware</td><td>${inr(t.hw)}</td></tr>
     <tr><td>Installation &amp; integration (${Math.round(S.settings.pricing.install*100)}%${t.instBase<t.hw?', no charge on Apple and Sonos':''})</td><td>${inr(t.install)}</td></tr>
@@ -384,11 +373,10 @@ function renderQuote(){
     <tr><td colspan="2" style="padding-top:12px;font-weight:500;text-align:left;font-family:var(--body)">Payment schedule</td></tr>${payRows(t.total)}
     <tr class="cost"><td class="muted">Your cost (hardware + labour)</td><td class="muted">${inr(t.cost+t.labour)}</td></tr>
     <tr class="cost"><td class="muted">Gross margin</td><td style="color:${t.marginOk?'var(--good)':'var(--bad)'}">${inr(t.margin)} · ${Math.round(t.marginPct*100)}%</td></tr>
-   </table>
-   <div class="muted" style="margin-top:6px">${esc(t.hubItem||'')}${t.camHubs?` + ${t.camHubs} camera/doorbell hub${t.camHubs>1?'s':''}`:''} for ${t.devices} devices · ${t.apple} Apple hub</div></div>
+   </table></div>
    </div>
    ${custom}
-   <div class="card owner-only"><h3>Revisions</h3>${revs.length?`<div class="revs">${revs.map(v=>`<div class="rev"><b>v${v.v}</b> · ${new Date(v.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${v.label?' · '+esc(v.label):''}<ul>${v.changes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`).join('')}</div>`:'<div class="muted">Save a revision to keep this version. Generating a PDF saves one too.</div>'}</div>
+   ${revs.length?fold('revs',`Earlier versions (${revs.length})`,`<div class="revs">${revs.map(v=>`<div class="rev"><b>v${v.v}</b> · ${new Date(v.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${v.label?' · '+esc(v.label):''}<ul>${v.changes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`).join('')}</div>`,'owner-only'):''}
   </div>`;
 }
 

@@ -565,3 +565,64 @@ html{overflow-x:clip}
   .tiers{border-radius:var(--r)}.tiers .tcard{min-height:0}
 }
 @media (max-width:560px){.home-head{flex-direction:column;align-items:stretch}.home-head .hbtns{display:flex;gap:8px}.home-head .hbtns .btn{flex:1;justify-content:center}}
+
+/* ---------- simpler screens: one heading, one next button, extras folded away ---------- */
+.home-head{border-bottom:0;padding-bottom:0}
+.ledger .pcard{grid-template-columns:168px minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr) 40px;gap:24px}
+.ledger .pc-val{flex-direction:row;justify-content:flex-end;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pview.wide{grid-template-columns:210px minmax(0,1fr)}
+.pview.wide .stage{max-width:1060px}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 20px}
+.shead h1{margin:0}.sact{margin:0}
+.sfoot{border-top:0;margin-top:24px;padding-top:0}
+.sum{border:0;background:transparent;padding:0;border-radius:0}
+.sbody>.card:first-child{border-top:0;padding-top:0}
+.card{border-top-color:var(--line)}
+.addrow{margin-top:8px}
+.edrow{gap:16px;flex-wrap:wrap;margin-bottom:12px}.edrow+.row,.edrow:last-child{margin:12px 0 0}
+.btn.del{color:var(--bad)}
+.fgrid.cform{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:720px}
+.fold{border-top:1px solid var(--line);margin-top:12px}
+.fold>summary{list-style:none;cursor:pointer;padding:12px 0;min-height:44px;display:flex;align-items:center;gap:8px;font:500 14px var(--ui);color:var(--ink-2)}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"+";width:16px;font:500 18px/1 var(--ui);color:var(--ink-3)}.fold[open]>summary::before{content:"–"}
+.fold>summary:hover{color:var(--ink)}
+.foldb{padding:4px 0 16px}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:4px 24px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.qrow .ql b{display:block;font-weight:500}.qrow .ql span{font-size:13px;color:var(--ink-3)}
+.qrow select{width:100%;min-height:40px}.qrow .qx{grid-column:1/-1;max-width:360px;padding-top:8px}
+.under{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.under .fold{flex:1;margin:0;border:0}.tnote{font-size:13px;color:var(--ink-3);padding:12px 0;margin-left:auto}
+.sbody>.issues{margin-bottom:12px}
+.tiers .tcard{min-height:0;gap:4px;grid-template-rows:auto 1fr auto auto}.tiers .tcard .tt{margin-top:8px}
+.tiers .tcard.on .tt{color:inherit}
+.plist2 button.on{box-shadow:none}.plist2 button.on span{color:inherit}
+.rail .s.cur{box-shadow:none}
+.bom select.swap{border-color:transparent;background-color:transparent;padding-left:0;margin-left:-4px;cursor:pointer}
+.bom select.swap:hover{border-color:var(--line);background-color:var(--surface)}
+.bom tr.cat td{border-bottom-color:var(--line)}
+.zonegrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.sroom{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.sroom summary{padding:12px 0;min-height:48px}.sroom summary b{font:500 16px var(--ui)}
+.rcard.grp{border-style:solid;background:var(--surface)}
+@media (max-width:1100px){.pview.wide{grid-template-columns:190px minmax(0,1fr)}}
+@media (max-width:899px){
+  .pview.wide{display:block}
+  .ledger .pcard{grid-template-columns:minmax(0,1fr) auto 40px;gap:8px 12px}
+  .ledger .pc-val{flex-direction:column;align-items:flex-end;gap:0}
+  .zonegrid{grid-template-columns:minmax(0,1fr)}
+  .shead{margin:12px 0 16px}
+}
+@media (max-width:560px){.fgrid.cform{grid-template-columns:minmax(0,1fr)}.qrow{grid-template-columns:minmax(0,1fr)}.shead .sact{width:100%}.shead .sact .btn{flex:1 1 auto;justify-content:center}}
+.qgrid>.card+.card{margin-top:0}
+.rgrid .rcard{margin:0}
+.zonecard>.fold,.zonecard+.fold{margin-top:0}
+@media (max-width:640px){
+  .tiers{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr);overflow:hidden}
+  .tiers .tcard{border-left:0;border-top:1px solid var(--line);padding:12px 16px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:16px}
+  .tiers .tcard:first-child{border-top:0}
+  .tiers .tcard .tn{grid-column:1}.tiers .tcard .tl{grid-column:1;grid-row:2}.tiers .tcard .tt{grid-column:2;grid-row:1/3;margin:0;align-self:center;font-size:22px}.tiers .tcard .mg{grid-column:1}
+  .tiers .tcard.on{box-shadow:inset 4px 0 0 var(--gold)}
+}
+.subtabs+.card{border-top:0;padding-top:8px}
+.fit .fitnote{border-color:transparent;background:transparent;padding-left:0}.fit .fitnote:hover,.fit .fitnote:focus{border-color:var(--line);background:var(--surface);padding-left:8px}
+@media (max-width:640px){.qgrid .bom th:nth-child(3),.qgrid .bom tr:not(.cat) td:nth-child(3){display:none}.qgrid .bom select.swap{font-size:13px;padding-right:0;letter-spacing:-.01em}}

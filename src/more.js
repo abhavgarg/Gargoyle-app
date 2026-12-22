@@ -61,7 +61,7 @@ function createQuick(){
   S.projects.unshift(p);S.cur=p.id;S.screen='project';S.step='proposal';S.tier='Low';closeDialog();S.lastAction='__auto';saveProject(p,true);render();
   toast('Rough prices ready. Upload the floor plan later to make it a full project.');
 }
-function quickBanner(p){return p.quick?`<div class="samplebar"><span class="chip gold">Quick quote</span><span>Rough prices from the size of the home. Upload the floor plan to make it a full project – the rooms will be re-measured from the plan.</span><button class="btn sm dark" data-ui="step" data-k="plan">Add floor plan</button></div>`:'';}
+function quickBanner(p){return p.quick?`<div class="samplebar"><span class="chip gold">Quick quote</span><span>Rough prices. Upload the floor plan for a measured quote.</span><button class="btn sm dark" data-ui="step" data-k="zones">Add floor plan</button></div>`:'';}
 {const _ps2=renderProjectScreen;renderProjectScreen=function(p){let h=_ps2(p);if(p.quick) h=h.replace(/<div class="samplebar">[\s\S]*?<\/div>/,'').replace('<div class="shead">',quickBanner(p)+'<div class="shead">');return h;};}
 {const _up=uploadPlan;uploadPlan=async function(file){const p=P();if(p&&p.quick){S.lastAction='turn quick quote into a project';p.rooms=p.rooms.filter(r=>!r.quick);p.quick=false;p.zonesConfirmed=false;p.questionsAnswered=false;p.layoutsSkipped=false;if(/quick quote/.test(p.site||'')) p.site=p.site.replace(' (quick quote)','');saveProject(p);}return _up.apply(this,arguments);};}
 {const _rh5=renderHome;renderHome=function(){return _rh5().replace(/(<button class="btn pri lg" data-act="new-project">)/,'<span class="hbtns"><button class="btn lg" data-qq>Quick quote</button>$1').replace(/(New project<\/button>)(<\/div>\s*\$?)/,'$1</span>$2');};}
@@ -86,7 +86,7 @@ function shotList(p){
 }
 function photoTab(p){
   const L=shotList(p);const sh=p.shots||{};const done=L.filter(x=>(sh[x.k]||[]).length).length;let last='';
-  return `<div class="card"><div class="row"><div style="flex:1"><h3>Photo checklist</h3><div class="sub">Take these on the site visit so nothing has to be re-checked later. ${done} of ${L.length} done.</div></div><div class="bar" style="width:140px"><i style="width:${L.length?Math.round(done/L.length*100):0}%"></i></div></div>
+  return `<div class="card"><div class="sub">Take these on the site visit.</div>
    ${!assets?'<div class="warnbox">Open the app on claude.ai to upload photos.</div>':''}
    <div class="shots">${L.map(x=>{const ph=sh[x.k]||[];const hd=x.room!==last?`<div class="shot-room">${esc(x.room)}</div>`:'';last=x.room;
      return `${hd}<div class="shot ${ph.length?'ok':''}"><i>${ph.length?'✓':''}</i><span>${esc(x.what)}</span><div class="shot-ph">${ph.map(a=>`<img src="/_blob/${esc(a)}" alt="">`).join('')}</div>

@@ -29,7 +29,7 @@ function fitStats(p){const L=fitLines(p);const f=p.fit||{};const done=L.filter(x
 function fitTab(p){
   const {L,done,n}=fitStats(p);const f=p.fit||{};let last='';
   const all=n&&done===n;
-  return `<div class="card fitcard"><div class="row"><div style="flex:1"><h3>Fitting checklist</h3><div class="sub">${esc(TIER_META[pkgOf(p)].name)} package. Tick each device once it is fitted and paired – add a photo of the finished point. ${done} of ${n} done.</div></div><div class="bar" style="width:140px"><i style="width:${n?Math.round(done/n*100):0}%"></i></div></div>
+  return `<div class="card fitcard"><div class="sub">Tick each device in the ${esc(TIER_META[pkgOf(p)].name)} package once it is fitted and paired.</div>
    ${all&&p.stage!=='Installed'?`<div class="okbox">Everything is fitted. <button class="btn sm dark" data-wf="stage" data-v="Installed">Mark installed</button> <button class="btn sm" data-lx="handover">Handover pack</button></div>`:''}
    ${!assets?'<div class="warnbox">Open the app on claude.ai to add photos.</div>':''}
    <div class="fits">${L.map(x=>{const s=f[x.k]||{};const ph=s.ph||[];const hd=x.room!==last?`<div class="shot-room">${esc(x.room)} <span>${L.filter(y=>y.room===x.room&&f[y.k]&&f[y.k].done).length}/${L.filter(y=>y.room===x.room).length}</span></div>`:'';last=x.room;
@@ -37,7 +37,7 @@ function fitTab(p){
       <button class="fitchk" data-lx="fit" data-k="${esc(x.k)}" aria-pressed="${s.done?'true':'false'}" aria-label="Fitted">${s.done?'✓':''}</button>
       <div class="fitb"><div class="fitn">${x.code?`<em>${esc(x.code)}</em>`:''}<b>${esc(x.label||x.name)}</b>${x.qty>1?` <span class="q">× ${x.qty}</span>`:''}</div>
        <div class="muted">${esc(x.label?x.name:'')}${x.where?(x.label?' · ':'')+esc(x.where):''}${s.done&&s.at?` · fitted ${new Date(s.at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}`:''}</div>
-       <input type="text" class="fitnote" data-fitnote="${esc(x.k)}" value="${esc(s.note||'')}" placeholder="Note for the office (optional)">
+       <input type="text" class="fitnote" data-fitnote="${esc(x.k)}" value="${esc(s.note||'')}" placeholder="Add a note">
        ${ph.length?`<div class="shot-ph">${ph.map(a=>`<img src="/_blob/${esc(a)}" alt="">`).join('')}</div>`:''}</div>
       <label class="btn sm" ${assets?'':'hidden'}>${ICON.camera}<span class="hide-m">${ph.length?'Add':'Photo'}</span><input type="file" accept="image/*" capture="environment" data-fitph="${esc(x.k)}" hidden></label></div>`;}).join('')}</div></div>`;
 }
@@ -52,13 +52,14 @@ document.addEventListener('change',async e=>{const el=e.target;const p=P();if(!p
   h=h.replace(/(<div class="subtabs">)/,`$1<button class="${tab==='fitting'?'on':''}" data-fx="stab" data-v="fitting">Fitting <span>${done}/${n}</span></button>`);
   if(tab==='fitting'){const i=h.indexOf('<div class="subtabs">');const j=h.indexOf('</div>',i)+6;h=h.slice(0,j)+fitTab(p);}
   return h;};}
-// progress on the summary and on the home card
-{const _rs=renderSummary;renderSummary=function(p){let h=_rs(p);if(!['Won','Installed'].includes(p.stage)) return h;const {done,n}=fitStats(p);if(!n) return h;
-  return h.replace('<div class="sum-act">',`<button class="fitprog" data-ui="step" data-k="install" data-fitgo="1"><span>Fitting</span><b>${done}/${n}</b><i><s style="width:${Math.round(done/n*100)}%"></s></i></button><div class="sum-act">`);};}
+// progress on the home list
 document.addEventListener('click',e=>{if(e.target.closest('[data-fitgo]')) S.surveyTab='fitting';},true);
 {const _rhm=renderHome;renderHome=function(){let h=_rhm();
   for(const p of S.projects){if(p.stage!=='Won') continue;const {done,n}=fitStats(p);if(!n||!done) continue;
     h=h.replace(new RegExp(`(data-id="${p.id}"[\\s\\S]*?<span class="pc-next">)Next: [^<]*`),`$1Fitting ${done}/${n} devices`);}
+  // only offer filters that lead somewhere
+  h=h.replace(/<button class="" data-ui="filter"[^>]*>[^<]*<span>0<\/span><\/button>/g,'');
+  if(!/data-ui="filter" data-v="(won|lost|samples)"/.test(h)&&['active','all'].includes(S.homeFilter)) h=h.replace(/<div class="filters">[\s\S]*?<\/div>/,'');
   return h;};}
 {const _ss=setStage;setStage=function(p,st,opt){if(p&&st==='Installed'&&p.stage!=='Installed'){p.installedAt=p.installedAt||_isoDay();}return _ss(p,st,opt);};}
 

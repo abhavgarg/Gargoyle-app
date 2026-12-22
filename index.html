@@ -572,6 +572,67 @@ html{overflow-x:clip}
   .tiers{border-radius:var(--r)}.tiers .tcard{min-height:0}
 }
 @media (max-width:560px){.home-head{flex-direction:column;align-items:stretch}.home-head .hbtns{display:flex;gap:8px}.home-head .hbtns .btn{flex:1;justify-content:center}}
+
+/* ---------- simpler screens: one heading, one next button, extras folded away ---------- */
+.home-head{border-bottom:0;padding-bottom:0}
+.ledger .pcard{grid-template-columns:168px minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr) 40px;gap:24px}
+.ledger .pc-val{flex-direction:row;justify-content:flex-end;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pview.wide{grid-template-columns:210px minmax(0,1fr)}
+.pview.wide .stage{max-width:1060px}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 20px}
+.shead h1{margin:0}.sact{margin:0}
+.sfoot{border-top:0;margin-top:24px;padding-top:0}
+.sum{border:0;background:transparent;padding:0;border-radius:0}
+.sbody>.card:first-child{border-top:0;padding-top:0}
+.card{border-top-color:var(--line)}
+.addrow{margin-top:8px}
+.edrow{gap:16px;flex-wrap:wrap;margin-bottom:12px}.edrow+.row,.edrow:last-child{margin:12px 0 0}
+.btn.del{color:var(--bad)}
+.fgrid.cform{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:720px}
+.fold{border-top:1px solid var(--line);margin-top:12px}
+.fold>summary{list-style:none;cursor:pointer;padding:12px 0;min-height:44px;display:flex;align-items:center;gap:8px;font:500 14px var(--ui);color:var(--ink-2)}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"+";width:16px;font:500 18px/1 var(--ui);color:var(--ink-3)}.fold[open]>summary::before{content:"–"}
+.fold>summary:hover{color:var(--ink)}
+.foldb{padding:4px 0 16px}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:4px 24px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.qrow .ql b{display:block;font-weight:500}.qrow .ql span{font-size:13px;color:var(--ink-3)}
+.qrow select{width:100%;min-height:40px}.qrow .qx{grid-column:1/-1;max-width:360px;padding-top:8px}
+.under{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.under .fold{flex:1;margin:0;border:0}.tnote{font-size:13px;color:var(--ink-3);padding:12px 0;margin-left:auto}
+.sbody>.issues{margin-bottom:12px}
+.tiers .tcard{min-height:0;gap:4px;grid-template-rows:auto 1fr auto auto}.tiers .tcard .tt{margin-top:8px}
+.tiers .tcard.on .tt{color:inherit}
+.plist2 button.on{box-shadow:none}.plist2 button.on span{color:inherit}
+.rail .s.cur{box-shadow:none}
+.bom select.swap{border-color:transparent;background-color:transparent;padding-left:0;margin-left:-4px;cursor:pointer}
+.bom select.swap:hover{border-color:var(--line);background-color:var(--surface)}
+.bom tr.cat td{border-bottom-color:var(--line)}
+.zonegrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.sroom{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.sroom summary{padding:12px 0;min-height:48px}.sroom summary b{font:500 16px var(--ui)}
+.rcard.grp{border-style:solid;background:var(--surface)}
+@media (max-width:1100px){.pview.wide{grid-template-columns:190px minmax(0,1fr)}}
+@media (max-width:899px){
+  .pview.wide{display:block}
+  .ledger .pcard{grid-template-columns:minmax(0,1fr) auto 40px;gap:8px 12px}
+  .ledger .pc-val{flex-direction:column;align-items:flex-end;gap:0}
+  .zonegrid{grid-template-columns:minmax(0,1fr)}
+  .shead{margin:12px 0 16px}
+}
+@media (max-width:560px){.fgrid.cform{grid-template-columns:minmax(0,1fr)}.qrow{grid-template-columns:minmax(0,1fr)}.shead .sact{width:100%}.shead .sact .btn{flex:1 1 auto;justify-content:center}}
+.qgrid>.card+.card{margin-top:0}
+.rgrid .rcard{margin:0}
+.zonecard>.fold,.zonecard+.fold{margin-top:0}
+@media (max-width:640px){
+  .tiers{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr);overflow:hidden}
+  .tiers .tcard{border-left:0;border-top:1px solid var(--line);padding:12px 16px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:16px}
+  .tiers .tcard:first-child{border-top:0}
+  .tiers .tcard .tn{grid-column:1}.tiers .tcard .tl{grid-column:1;grid-row:2}.tiers .tcard .tt{grid-column:2;grid-row:1/3;margin:0;align-self:center;font-size:22px}.tiers .tcard .mg{grid-column:1}
+  .tiers .tcard.on{box-shadow:inset 4px 0 0 var(--gold)}
+}
+.subtabs+.card{border-top:0;padding-top:8px}
+.fit .fitnote{border-color:transparent;background:transparent;padding-left:0}.fit .fitnote:hover,.fit .fitnote:focus{border-color:var(--line);background:var(--surface);padding-left:8px}
+@media (max-width:640px){.qgrid .bom th:nth-child(3),.qgrid .bom tr:not(.cat) td:nth-child(3){display:none}.qgrid .bom select.swap{font-size:13px;padding-right:0;letter-spacing:-.01em}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
@@ -1006,35 +1067,26 @@ function renderPlan(p){
   const tools=src?`<div class="row">${S.busy?`<div class="busy"><span class="spin"></span>${esc(S.busy)}</div>`:`<button class="btn pri" data-act="map" ${sample?'':'disabled'}>${ICON.spark}${rooms.length?'Re-map zones':'Map zones with Claude'}</button>
     <button class="btn ${S.draw?'pri':''}" data-act="draw">${ICON.square}${S.draw?'Drag on the plan…':'Draw a zone'}</button>
     <label class="btn">${ICON.upload}Replace plan<input type="file" accept="image/*,application/pdf" data-act="upload-plan" hidden></label>`}</div>`:'';
-  const ask=renderZonePrompt(p,rooms);
   const sel=p.rooms.find(r=>r.id===S.sel);
-  return `${floors}${tools}${planHtml}${src?legend:''}${ask}${sel&&zonesOK(p)&&!S.noZV?renderZoneView(p,sel):''}${sel?renderRoomEditor(sel):''}${rooms.length?renderZoneTable(p,rooms):''}`;
+  return `${floors}${tools}${planHtml}${src?legend:''}${sel?renderRoomEditor(sel):''}${rooms.length?renderZoneTable(p,rooms):''}`;
 }
-function renderZonePrompt(p,rooms){
-  if(!rooms.length) return '';
-  if(!zonesOK(p)){
-    const groups=[1,2,3,4].map(i=>{const rs=p.rooms.filter(r=>prioOf(r.type)===i);if(!rs.length) return '';
-      return `<div class="grp"><h4><span class="prio" style="background:${PRIO[i].c}"></span>${PRIO[i].n} <span class="muted">(${rs.filter(r=>r.include).length}/${rs.length})</span>
-      <button class="btn sm ghost" data-act="grp" data-p="${i}" data-on="1">All</button><button class="btn sm ghost" data-act="grp" data-p="${i}" data-on="0">None</button></h4>
-      <div class="chkgrid">${rs.map(r=>`<label class="chk"><input type="checkbox" data-act="inc" data-id="${r.id}" ${r.include?'checked':''}>${esc(r.name)}</label>`).join('')}</div></div>`;}).join('');
-    return `<div class="card"><h3>Which spaces should be automated?</h3><div class="sub">Essential and Recommended spaces are ticked. Tap a zone on the plan or tick it here.</div>${groups}
-    <div class="row" style="margin-top:12px"><button class="btn pri" data-act="confirm-zones">Confirm ${p.rooms.filter(r=>r.include).length} spaces</button></div></div>`;
-  }
-  if(!p.questionsAnswered) return renderQuestions(p);
-  return '';
+const qrow=(label,hint,control,after)=>`<div class="qrow"><div class="ql"><b>${label}</b>${hint?`<span>${hint}</span>`:''}</div><div class="qc">${control}</div>${after||''}</div>`;
+function renderQuestions(p,t){
+  const ex=p.extras;const cur=k=>!ex[k]||!ex[k].on?'off':TIERS.filter(t=>(ex[k].tiers||[]).includes(t)).join(',');
+  const opt=[['off','No'],['High','Signature only'],['Mid,High','Comfort and Signature'],['Select,Mid,High','Select and above'],['Low,Plus,Select,Mid,High','All packages']];
+  const showSel=tiersOn(p).includes('Select');const home=S.settings.business.state;const st=p.clientState||home;
+  const pick=(k,lab)=>{const c=cur(k);let o=opt.filter(([v])=>v!=='Select,Mid,High'||showSel||c===v);if(!o.some(([v])=>v===c)) o=o.concat([[c,c.split(',').map(x=>TIER_META[x]?TIER_META[x].name:x).join(' and ')]]);
+    return `<select data-exq="${k}" aria-label="${esc(lab)}">${o.map(([v,l])=>`<option value="${v}" ${c===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;};
+  return `<div class="card qlist">
+  ${EXTRAS.map(([k,lab,hint])=>qrow(lab,hint,pick(k,lab),k==='vrf'&&cur(k)!=='off'?`<div class="qx"><label class="f">Brand of the client's VRF system${vrfBrandSel(p)}</label>${!(p.vrf&&p.vrf.brand)?'<div class="errbox">Confirm the VRF brand before quoting.</div>':`<div class="muted">${esc(VRF_TXT)}</div>`}</div>`:'')).join('')}
+  ${hubCard(p,t)}
+  ${p.rooms.some(r=>r.include&&r.retro)?qrow('Circuit box','For the relays in retrofit rooms. The client supplies it.',`<div class="seg"><button class="${(p.boxPer||'floor')==='floor'?'on':''}" data-boxper="floor">One per floor</button><button class="${p.boxPer==='room'?'on':''}" data-boxper="room">One per room</button></div>`):''}
+  ${qrow("Client's state",'Sets CGST and SGST, or IGST',`<select data-stq aria-label="Client's state"><option value="${esc(home)}" ${st===home?'selected':''}>${esc(home)}</option><option value="Other" ${st!==home?'selected':''}>Another state</option></select>`)}
+  </div>${!(ex.vrf&&ex.vrf.on)?vrfCard(p,t):''}`;
 }
-function renderQuestions(p){
-  const ex=p.extras;const opt=[['off','No'],['High','Signature only'],['Mid,High','Comfort + Signature'],['Select,Mid,High','Select and above'],['Low,Plus,Select,Mid,High','All packages']];
-  const cur=k=>!ex[k]||!ex[k].on?'off':TIERS.filter(t=>(ex[k].tiers||[]).includes(t)).join(',');
-  return `<div class="card"><h3>A few questions before the quote</h3><div class="sub">These items are added only when the client asks.</div>
-  ${EXTRAS.map(([k,lab,hint])=>`<div class="q"><label class="lab">${lab} <span class="muted">– ${hint}</span></label><div class="seg">${opt.map(([v,l])=>`<button class="${cur(k)===v?'on':''}" data-act="extra" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>${k==='vrf'&&cur(k)!=='off'?`<label class="f" style="margin-top:8px;max-width:320px">Brand of the client's VRF system – confirm with the client${vrfBrandSel(p)}</label>${!(p.vrf&&p.vrf.brand)?'<div class="errbox">Confirm the VRF brand before quoting.</div>':''}`:''}</div>`).join('')}
-  <div class="q"><label class="lab">Retrofit rooms <span class="muted">– client keeps own lights and switches (relays behind them)</span></label><div class="chkgrid">${p.rooms.filter(r=>r.include).map(r=>`<label class="chk"><input type="checkbox" data-act="retro" data-id="${r.id}" ${r.retro?'checked':''}>${esc(r.name)}</label>`).join('')}</div></div>
-  <div class="q"><label class="lab">RGB lighting <span class="muted">– colour strip lights for ambience (on by default in a den or theatre)</span></label><div class="chkgrid">${p.rooms.filter(r=>r.include).map(r=>`<label class="chk"><input type="checkbox" data-act="rgb" data-id="${r.id}" ${rgbOn(r)?'checked':''}>${esc(r.name)}</label>`).join('')}</div></div>
-  <div class="q"><label class="lab">Existing hubs <span class="muted">– does the client already have an Aqara hub or an Apple Home hub (Apple TV / HomePod)?</span></label><div class="seg">${[['add','No – include both'],['aqara','Has Aqara hub'],['apple','Has Apple hub'],['both','Has both']].map(([v,l])=>{const H=p.hubs||{};const cur=H.aqara==='existing'&&H.apple==='existing'?'both':H.aqara==='existing'?'aqara':H.apple==='existing'?'apple':'add';return `<button class="${cur===v?'on':''}" data-hubq="${v}">${l}</button>`;}).join('')}</div></div>
-  ${p.rooms.some(r=>r.include&&r.retro)?`<div class="q"><label class="lab">Dedicated circuit box <span class="muted">– houses the relays and drivers; supplied by the client</span></label><div class="seg"><button class="${(p.boxPer||'floor')==='floor'?'on':''}" data-boxper="floor">One per floor</button><button class="${p.boxPer==='room'?'on':''}" data-boxper="room">One per room</button></div></div>`:''}
-  <div class="q"><label class="lab">Client's state <span class="muted">– sets CGST + SGST or IGST</span></label><div class="seg"><button class="${(p.clientState||S.settings.business.state)===S.settings.business.state?'on':''}" data-act="state" data-v="${esc(S.settings.business.state)}">${esc(S.settings.business.state)}</button><button class="${(p.clientState||S.settings.business.state)!==S.settings.business.state?'on':''}" data-act="state" data-v="Other">Another state</button></div></div>
-  <div class="row" style="margin-top:10px"><button class="btn pri" data-act="answer">See the quote</button></div></div>`;
-}
+document.addEventListener('change',e=>{const el=e.target;const p=P();if(!p) return;
+  if(el.matches('[data-exq]')){const k=el.dataset.exq,v=el.value;S.lastAction='extras';p.extras[k]=v==='off'?{on:false,tiers:(p.extras[k]||{}).tiers||['High']}:{on:true,tiers:v.split(',').concat(p.customOn?['Custom']:[])};saveProject(p);render();}
+  if(el.matches('[data-stq]')){S.lastAction="client's state";p.clientState=el.value;saveProject(p);render();}});
 function roomFields(r){
   const types=roomTypes().map(t=>`<option ${t===r.type?'selected':''}>${esc(t)}</option>`).join('');
   return `<div class="fgrid">
@@ -1048,25 +1100,24 @@ function roomFields(r){
    <label class="f">Size on plan<input type="text" value="${esc(r.dims||'')}" data-room="${r.id}" data-k="dims"></label>
   </div>`;
 }
-function renderRoomEditor(r){
-  return `<div class="card"><div class="row"><h3 style="flex:1"><span class="prio" style="background:${PRIO[prioOf(r.type)].c}"></span>${esc(r.name)}</h3>
-  <label class="switch"><input type="checkbox" data-act="inc" data-id="${r.id}" ${r.include?'checked':''}>Automate</label>
+function renderRoomEditor(r,folded){
+  const tog=`<label class="switch"><input type="checkbox" data-act="inc" data-id="${r.id}" ${r.include?'checked':''}>Include</label>
   <label class="switch"><input type="checkbox" data-act="retro" data-id="${r.id}" ${r.retro?'checked':''}>Retrofit</label>
-  <label class="switch"><input type="checkbox" data-act="rgb" data-id="${r.id}" ${rgbOn(r)?'checked':''}>RGB lighting</label>
-  <button class="btn sm danger" data-act="del-room" data-id="${r.id}">Delete</button><button class="btn sm ghost" data-act="desel">Close</button></div>
-  <div class="sub">${PRIO[prioOf(r.type)].n}${r.survey&&r.survey.done?' · surveyed':''}</div>${roomFields(r)}</div>`;
+  <label class="switch"><input type="checkbox" data-act="rgb" data-id="${r.id}" ${rgbOn(r)?'checked':''}>RGB lighting</label>`;
+  const del=`<button class="btn sm ghost del" data-act="del-room" data-id="${r.id}">Delete space</button>`;
+  if(folded) return fold('room','Edit this room',`<div class="row edrow">${tog}<span class="spacer"></span>${del}</div>${roomFields(r)}`);
+  return `<div class="card"><div class="row edrow"><h3 style="flex:1">${esc(r.name)}</h3>${tog}</div>${roomFields(r)}<div class="row edrow">${del}<span class="spacer"></span><button class="btn sm" data-act="desel">Done</button></div></div>`;
 }
 function renderZoneTable(p,rooms){
-  const types=roomTypes();
-  return `<div class="card"><div class="row"><h3 style="flex:1">Zones on this floor</h3>${zonesOK(p)&&sample?`<button class="btn sm" data-act="read-all" ${S.layoutBusy?'disabled':''}>${ICON.spark}Read all room layouts</button>`:''}<button class="btn sm" data-act="add-room">${ICON.plus}Add without drawing</button></div>
-  <div class="tablewrap"><table class="ztable"><thead><tr><th>Auto</th><th>Space</th><th>Type</th><th>Lights</th><th>Circuits</th><th>Curtains</th><th>Width ft</th><th>Retrofit</th><th>RGB</th></tr></thead><tbody>
+  const types=roomTypes();const onPlan=!!planSrc((p.plans||[]).find(x=>x.floor===S.floor));
+  return `<div class="card">  <div class="tablewrap"><table class="ztable"><thead><tr><th>Include</th><th>Space</th><th>Type</th><th>Lights</th><th>Circuits</th><th>Curtains</th><th>Width ft</th><th>Retrofit</th><th>RGB</th></tr></thead><tbody>
   ${rooms.map(r=>`<tr class="${r.include?'':'off'} ${S.sel===r.id?'sel':''}"><td><input type="checkbox" data-act="inc" data-id="${r.id}" ${r.include?'checked':''} aria-label="Automate ${esc(r.name)}"></td>
-   <td><span class="prio" style="background:${PRIO[prioOf(r.type)].c}"></span><a href="#" data-act="zone" data-id="${r.id}">${esc(r.name)}</a>${r.dims?`<div class="muted" style="font-size:11.5px">${esc(r.dims)}</div>`:''}</td>
+   <td>${onPlan?`<span class="prio" style="background:${PRIO[prioOf(r.type)].c}"></span>`:''}<a href="#" data-act="zone" data-id="${r.id}">${esc(r.name)}</a>${r.dims?`<div class="muted" style="font-size:11.5px">${esc(r.dims)}</div>`:''}</td>
    <td><select data-room="${r.id}" data-k="type">${types.map(t=>`<option ${t===r.type?'selected':''}>${esc(t)}</option>`).join('')}</select></td>
    <td><input type="number" min="0" value="${r.lights}" data-room="${r.id}" data-k="lights"></td><td><input type="number" min="0" value="${r.circ}" data-room="${r.id}" data-k="circ"></td>
    <td><input type="number" min="0" value="${r.open}" data-room="${r.id}" data-k="open"></td><td><input type="number" min="0" step="0.5" value="${r.width||0}" data-room="${r.id}" data-k="width"></td>
    <td><input type="checkbox" data-act="retro" data-id="${r.id}" ${r.retro?'checked':''}></td><td><input type="checkbox" data-act="rgb" data-id="${r.id}" ${rgbOn(r)?'checked':''} aria-label="RGB lighting in ${esc(r.name)}"></td></tr>`).join('')}
-  </tbody></table></div></div>`;
+  </tbody></table></div><button class="btn sm ghost addrow" data-act="add-room">${ICON.plus}Add a space</button></div>`;
 }
 function vrfSurvey(p){
   let r;try{r=calc(p);}catch(e){return '';}if(!tiersOn(p).some(k=>r[k].hasVrf)) return '';const V=p.vrf||{};
@@ -1090,11 +1141,8 @@ function boxSurvey(p){
 function renderSurvey(p){
   const rs=p.rooms.filter(r=>r.include);const done=rs.filter(r=>r.survey&&r.survey.done).length;
   if(!rs.length) return `<div class="card"><h3>Site survey</h3><div class="sub">Choose the spaces to automate on the plan first.</div></div>`;
-  return `<div class="card"><div class="row"><h3 style="flex:1">Site survey</h3><span class="pill ${done===rs.length?'good':''}">${done} of ${rs.length} surveyed</span></div>
-   <div class="prog" style="margin-top:8px"><i style="width:${Math.round(done/rs.length*100)}%"></i></div>
-   <div class="sub" style="margin-top:8px">Survey values replace the floor-plan estimates. Once every space is surveyed the proposal says "Surveyed".</div></div>
-  ${boxSurvey(p)}${vrfSurvey(p)}
-  ${rs.map(r=>{const s=r.survey||{};return `<details class="sroom" ${S.openSurvey===r.id?'open':''} data-sid="${r.id}"><summary><span class="prio" style="background:${PRIO[prioOf(r.type)].c}"></span><b>${esc(r.name)}</b>${s.done?'<span class="pill good">Surveyed</span>':(s.neutral==='No'?'<span class="pill bad">No neutral</span>':'<span class="pill">To do</span>')}</summary>
+  return `${boxSurvey(p)}${vrfSurvey(p)}
+  ${rs.map(r=>{const s=r.survey||{};return `<details class="sroom" ${S.openSurvey===r.id?'open':''} data-sid="${r.id}"><summary><b>${esc(r.name)}</b>${s.done?'<span class="pill good">Surveyed</span>':(s.neutral==='No'?'<span class="pill bad">No neutral</span>':'')}</summary>
    <div class="sbody">
     <div class="fgrid">
      <label class="f">Neutral wire at switchboard<select data-sv="${r.id}" data-k="neutral">${['','Yes','No'].map(v=>`<option value="${v}" ${s.neutral===v?'selected':''}>${v||'Not checked'}</option>`).join('')}</select></label>
@@ -1114,10 +1162,10 @@ function hubCard(p,t){
   const H=p.hubs||{};const sel=(k,v)=>`<select data-hub="${k}">${[['add','Gargoyle supplies it'],['existing','Client already has one'],['none','Not included']].map(([x,l])=>`<option value="${x}" ${(H[k]||'add')===x?'selected':''}>${l}</option>`).join('')}</select>`;
   const err=(t.hubMissing||[]).map(k=>`<div class="errbox"><b>${k==='aqara'?'No Aqara hub':'No Apple Home hub'} in this quote.</b> ${k==='aqara'?'An Aqara hub is needed to connect the switches and sensors.':'An Apple Home hub is needed for Apple Home, Siri and remote access.'} Does the client already have one?
     <div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" data-hubset="${k}" data-v="existing">Yes – client has one</button><button class="btn sm pri" data-hubset="${k}" data-v="add">No – add a hub</button></div></div>`).join('');
-  return `<div class="hubcard"><div class="row" style="gap:8px;flex-wrap:wrap"><b style="flex:1">Hubs – required for every project</b></div>
-   <div class="kv" style="margin-top:6px"><label class="f">Aqara hub${sel('aqara')}</label>${H.aqara==='existing'?`<label class="f">Client's Aqara hub model<input type="text" value="${esc(H.aqaraModel||'')}" placeholder="e.g. M2, M3" data-hubm="aqaraModel"></label>`:''}
-   <label class="f">Apple Home hub${sel('apple')}</label>${H.apple==='existing'?`<label class="f">Client's Apple hub<input type="text" value="${esc(H.appleModel||'')}" placeholder="e.g. Apple TV 4K, HomePod" data-hubm="appleModel"></label>`:''}</div>
-   ${(t.hubNotes||[]).length?`<div class="muted" style="margin-top:4px">${t.hubNotes.map(esc).join(' · ')}</div>`:''}${err}</div>`;
+  const model=(k,l,ph)=>H[k]==='existing'?`<div class="qx"><label class="f">${l}<input type="text" value="${esc(H[k+'Model']||'')}" placeholder="${ph}" data-hubm="${k}Model"></label></div>`:'';
+  return qrow('Aqara hub','Connects the switches and sensors',sel('aqara'),model('aqara',"Client's Aqara hub model",'e.g. M2, M3'))
+   +qrow('Apple Home hub','Apple TV or HomePod, for Siri and remote access',sel('apple'),model('apple',"Client's Apple hub",'e.g. Apple TV 4K, HomePod'))
+   +((t.hubNotes||[]).length?`<div class="muted">${t.hubNotes.map(esc).join('. ')}</div>`:'')+err;
 }
 function vrfBrandSel(p){const V=p.vrf||{};const known=VRF_BRANDS.includes(V.brand);
   return `<select data-vrf="brand"><option value="">Choose the brand…</option>${VRF_BRANDS.map(b=>`<option ${(known?V.brand:(V.brand?'Other':''))===b?'selected':''}>${b}</option>`).join('')}</select>${V.brand&&!known||V.brand==='Other'?`<input type="text" value="${esc(known?'':V.brand)}" placeholder="Brand name" data-vrf="brandOther" style="margin-top:6px">`:''}`;}
@@ -1138,22 +1186,24 @@ function renderQuote(){
   if(!inc.length) return `<div class="qsec" style="padding-top:16px"><h2 style="font-size:18px">Quote</h2><div class="muted">Map the zones and choose the spaces to automate.</div></div>`;
   const r=calc(p);const tiers=tiersOn(p);if(!tiers.includes(S.tier)) S.tier='Low';const t=r[S.tier];
   const allSurveyed=inc.every(x=>x.survey&&x.survey.done);
-  const cards=tiers.map(k=>{const x=r[k];return `<div class="tcard ${k===S.tier?'on':''}" data-act="tier" data-t="${k}" role="button" tabindex="0"><span class="tn">${TIER_META[k].name}</span><span class="tl">${TIER_META[k].sub}</span><span class="tt">${inr(x.total)}</span><span class="tx">incl. GST</span><span class="mg cost"><span class="pill ${x.marginOk?'good':'bad'}">${Math.round(x.marginPct*100)}% margin</span></span></div>`;}).join('');
-  const gstRows=t.intra?`<tr><td>CGST @ ${S.settings.pricing.gst*50}%</td><td>${inr(t.gst/2)}</td></tr><tr><td>SGST @ ${S.settings.pricing.gst*50}%</td><td>${inr(t.gst/2)}</td></tr>`:`<tr><td>IGST @ ${S.settings.pricing.gst*100}%</td><td>${inr(t.gst)}</td></tr>`;
+  const cards=tiers.map(k=>{const x=r[k];return `<div class="tcard ${k===S.tier?'on':''}" data-act="tier" data-t="${k}" role="button" tabindex="0"><span class="tn">${TIER_META[k].name}</span><span class="tl">${TIER_META[k].sub}</span><span class="tt">${inr(x.total)}</span><span class="mg cost"><span class="pill ${x.marginOk?'good':'bad'}">${Math.round(x.marginPct*100)}% margin</span></span></div>`;}).join('');
+  const gstRows=`<tr><td>GST @ ${Math.round(S.settings.pricing.gst*100)}%</td><td>${inr(t.gst)}</td></tr>`;
   const groups=AREA_ORDER.map(a=>{const its=t.items.filter(i=>i.area===a);if(!its.length) return '';
-    return `<tr class="cat"><td colspan="4">${esc(AREA_NAME[a]||a)}</td></tr>`+its.map(i=>`<tr><td>${swapCell(i)}<div class="where">${Object.entries(i.place).map(([k,v])=>esc(k)+(v!==1||/TRACK/.test(i.item)?' '+v+(/TRACK/.test(i.item)?' ft':''):'')).join(' · ')}</div></td><td class="r">${i.qty}</td><td class="r">${inr(i.rate*(1+S.settings.pricing.gst))}</td><td class="r">${inr(i.qty*i.rate*(1+S.settings.pricing.gst))}</td></tr>`).join('');}).join('');
+    return `<tr class="cat"><td colspan="4">${esc(AREA_NAME[a]||a)}</td></tr>`+its.map(i=>`<tr><td>${swapCell(i)}<div class="where">${Object.entries(i.place).filter(([k])=>k!=='Hubs').map(([k,v])=>esc(k)+(v!==1||/TRACK/.test(i.item)?' '+v+(/TRACK/.test(i.item)?' ft':''):'')).join(' · ')}</div></td><td class="r">${i.qty}</td><td class="r">${inr(i.rate*(1+S.settings.pricing.gst))}</td><td class="r">${inr(i.qty*i.rate*(1+S.settings.pricing.gst))}</td></tr>`).join('');}).join('');
   const custom=p.customOn?`<div class="card"><div class="row"><h3 style="flex:1">Custom package</h3><button class="btn sm ghost" data-act="custom-off">Remove</button></div><div class="sub">Pick which package each area comes from.</div>
     <div class="custom-grid">${AREAS.map(([a,lab])=>`<span>${a==='hubs'?'Apple hub':lab}</span><select data-custom="${a}">${(a==='hubs'?['Low','Mid','High']:['None',...TIERS]).map(v=>`<option value="${v}" ${(p.custom[a]||'Mid')===v?'selected':''}>${v==='None'?'Not included':TIER_META[v].name}</option>`).join('')}</select>`).join('')}</div></div>`:'';
   const revs=(p.revisions||[]).slice().reverse();
-  return `<div class="qhead"><h2>Quote</h2>${allSurveyed?'<span class="pill good">Surveyed</span>':'<span class="pill">Estimated from plan</span>'}${p.customOn?'':`<button class="btn sm" data-act="custom-on">${ICON.plus}Custom package</button>`}</div>
+  const is=issues(p).filter(([,k])=>k!=='proposal');
+  return `${is.length?`<div class="issues">${is.map(([m,k])=>`<button data-ui="step" data-k="${k}"><span>!</span>${esc(m)}</button>`).join('')}</div>`:''}
   <div class="tiers" style="--n:${tiers.length}">${cards}</div>
+  <div class="under">${packagesCard(p)}<span class="tnote">All prices include GST</span></div>
   <div class="qsec">
    ${t.items.some(i=>i.area==='ambience'&&/Strip/.test(i.item))?`<div class="muted">Strip light prices are for one standard roll per room and may vary with the length of strip needed.</div>`:''}
    ${avoidBox(t)}
    ${(()=>{const cs=(p.changes||[]).map((c,i)=>[c,i]).filter(([c])=>(c.tiers||[]).includes(S.tier));return cs.length?`<div class="warnbox" style="background:none"><b>Device changes in this package</b>${cs.map(([c,i])=>`<div class="row" style="justify-content:space-between;margin-top:4px"><span>${esc(c.room)}: ${c.qty?c.qty+' × ':''}${esc(shortName(c.from))} ${c.to?'→ '+esc(shortName(c.to)):'removed'}</span><button class="btn sm" data-act="undo-change" data-i="${i}">Undo</button></div>`).join('')}</div>`:'';})()}
    ${t.missing.length?`<div class="warnbox">No price found for: ${t.missing.map(esc).join(', ')}. Check the names in Settings.</div>`:''}
    <div class="qgrid">
-   <div class="card"><h3>Devices – ${TIER_META[S.tier].name}</h3><div class="sub">Prices include GST.</div><div class="tablewrap"><table class="bom"><thead><tr><th>Device · where it goes</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Amount</th></tr></thead><tbody>${groups}</tbody></table></div></div>
+   <div class="card"><h3>${TIER_META[S.tier].name} devices</h3><div class="tablewrap"><table class="bom"><thead><tr><th>Device</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Amount</th></tr></thead><tbody>${groups}</tbody></table></div></div>
    <div class="card ledger-card"><h3>Price breakdown</h3><table class="sumtbl">
     <tr><td>Devices &amp; hardware</td><td>${inr(t.hw)}</td></tr>
     <tr><td>Installation &amp; integration (${Math.round(S.settings.pricing.install*100)}%${t.instBase<t.hw?', no charge on Apple and Sonos':''})</td><td>${inr(t.install)}</td></tr>
@@ -1163,11 +1213,10 @@ function renderQuote(){
     <tr><td colspan="2" style="padding-top:12px;font-weight:500;text-align:left;font-family:var(--body)">Payment schedule</td></tr>${payRows(t.total)}
     <tr class="cost"><td class="muted">Your cost (hardware + labour)</td><td class="muted">${inr(t.cost+t.labour)}</td></tr>
     <tr class="cost"><td class="muted">Gross margin</td><td style="color:${t.marginOk?'var(--good)':'var(--bad)'}">${inr(t.margin)} · ${Math.round(t.marginPct*100)}%</td></tr>
-   </table>
-   <div class="muted" style="margin-top:6px">${esc(t.hubItem||'')}${t.camHubs?` + ${t.camHubs} camera/doorbell hub${t.camHubs>1?'s':''}`:''} for ${t.devices} devices · ${t.apple} Apple hub</div></div>
+   </table></div>
    </div>
    ${custom}
-   <div class="card owner-only"><h3>Revisions</h3>${revs.length?`<div class="revs">${revs.map(v=>`<div class="rev"><b>v${v.v}</b> · ${new Date(v.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${v.label?' · '+esc(v.label):''}<ul>${v.changes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`).join('')}</div>`:'<div class="muted">Save a revision to keep this version. Generating a PDF saves one too.</div>'}</div>
+   ${revs.length?fold('revs',`Earlier versions (${revs.length})`,`<div class="revs">${revs.map(v=>`<div class="rev"><b>v${v.v}</b> · ${new Date(v.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${v.label?' · '+esc(v.label):''}<ul>${v.changes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`).join('')}</div>`,'owner-only'):''}
   </div>`;
 }
 
@@ -1654,24 +1703,21 @@ function renderZoneView(p,room){
   const busy=S.layoutBusy===room.id;
   if(!room.layout&&!busy&&sample&&(room.box||room.plan)&&!S.layoutTried[room.id]){S.layoutTried[room.id]=1;setTimeout(()=>readLayout(room),0);}
   const legend=legendRows(items,place);
-  return `<div class="card zonecard"><div class="row"><h3 style="flex:1">${esc(room.name)} – zone view${(()=>{const rp=room.include&&roomPrice(items,r[t]);return rp?` <span class="zprice">${inr(rp.total)} <small>incl. GST</small></span>`:'';})()}</h3>
-   ${busy?'<span class="busy"><span class="spin"></span>Claude is reading the room…</span>':`<span class="pill ${room.layout&&room.layout.src==='claude'?'good':''}">${room.layout&&room.layout.src==='claude'?(room.layout.from==='room'?'Read from room plan':'Read from floor plan'):'Estimated layout'}</span>`}
+  return `<div class="card zonecard"><div class="row"><h3 style="flex:1">${esc(room.name)}${(()=>{const rp=room.include&&roomPrice(items,r[t]);return rp?` <span class="zprice">${inr(rp.total)} <small>incl. GST</small></span>`:'';})()}</h3>
+   ${busy?'<span class="busy"><span class="spin"></span>Claude is reading the room…</span>':(room.layout&&room.layout.src==='claude'?'':'<span class="muted">Estimated layout</span>')}
    ${sample&&(room.box||room.plan)&&!busy?`<button class="btn sm" data-act="relayout" data-id="${room.id}">${room.layout?'Re-read':'Read with Claude'}</button>`:''}
    <label class="btn sm" title="Upload a plan or photo of just this room for a better layout">${ICON.upload}${room.plan?'Replace room plan':'Add room plan'}<input type="file" accept="image/*,application/pdf" data-roomplan="${room.id}" hidden></label></div>
-   <div class="seg" style="margin:6px 0 10px">${tiers.map(k=>`<button class="${k===t?'on':''}" data-act="tier" data-t="${k}">${TIER_META[k].name}</button>`).join('')}</div>
    ${room.include?'':'<div class="warnbox">This space is not included in the quote. Switch on Automate to see devices here.</div>'}
-   <div class="zonegrid"><div class="zonedraw">${zoneSVG(room,L,items,place,{interactive:true})}${zoneLegend(items)}<div class="muted dragtip">Drag a device to move it${room.pos&&Object.keys(room.pos).length?` · <a href="#" data-wf="pos-reset" data-id="${room.id}">Reset positions</a>`:''}</div></div>${room.plan&&planSrc(room.plan)?`<div class="zonecrop"><img src="${planSrc(room.plan)}" alt="Room plan" style="width:100%;display:block"><div class="muted" style="text-align:center">Room plan · <a href="#" data-roomplan-del="${room.id}">Remove</a></div></div>`:room.box?`<div class="zonecrop">${cropSVG(room,plan)}<div class="muted" style="text-align:center">From the floor plan</div></div>`:''}</div>
+   <div class="zonegrid"><div class="zonedraw">${zoneSVG(room,L,items,place,{interactive:true})}<div class="muted dragtip">Drag a device to move it${room.pos&&Object.keys(room.pos).length?` · <a href="#" data-wf="pos-reset" data-id="${room.id}">Reset positions</a>`:''}</div></div>${room.plan&&planSrc(room.plan)?`<div class="zonecrop"><img src="${planSrc(room.plan)}" alt="Room plan" style="width:100%;display:block"><div class="muted" style="text-align:center">Room plan · <a href="#" data-roomplan-del="${room.id}">Remove</a></div></div>`:room.box?`<div class="zonecrop">${cropSVG(room,plan)}<div class="muted" style="text-align:center">From the floor plan</div></div>`:''}</div>
    ${legend.length?(()=>{const G=S.settings.pricing.gst;const rp=roomPrice(items,r[t]);const hubs=items.some(i=>i.code==='H'||i.code==='A');
-     return `<table class="bom" style="margin-top:10px"><thead><tr><th>Mark</th><th>Device</th><th class="r">Qty</th><th class="r">Unit incl. GST</th><th class="r">Amount</th></tr></thead><tbody>${legend.map(l=>`<tr><td><span class="zmark" style="background:${/^S\d$/.test(l.code)||l.code==='R'?ZC.switch:(ZC[l.area]||ZC.other)}">${l.code}</span></td><td>${esc(l.name)}<div class="where">${esc(l.where)}</div></td><td class="r">${l.qty}</td><td class="r">${inr(l.rate*(1+G))}</td><td class="r">${inr(l.qty*l.rate*(1+G))}</td></tr>`).join('')}</tbody></table>
-     ${rp?`<table class="sumtbl" style="margin-top:8px"><tbody>
+     return `<table class="bom" style="margin-top:10px"><thead><tr><th>Mark</th><th>Device</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>${legend.map(l=>`<tr><td><span class="zmark" style="background:${/^S\d$/.test(l.code)||l.code==='R'?ZC.switch:(ZC[l.area]||ZC.other)}">${l.code}</span></td><td>${esc(l.name)}<div class="where">${esc(l.where)}</div></td><td class="r">${l.qty}</td><td class="r">${inr(l.qty*l.rate*(1+G))}</td></tr>`).join('')}</tbody></table>
+     ${rp?fold('roomprice','How this price is made up',`<table class="sumtbl"><tbody>
       <tr><td>Devices (before GST)</td><td>${inr(rp.hw)}</td></tr>
       <tr><td>Installation share</td><td>${inr(rp.install)}</td></tr>
       ${rp.disc?`<tr><td>Discount share</td><td>−${inr(rp.disc)}</td></tr>`:''}
       <tr><td>Before GST</td><td>${inr(rp.taxable)}</td></tr>
       <tr><td>GST @ ${G*100}%</td><td>${inr(rp.gst)}</td></tr>
-      <tr class="tot"><td>${esc(room.name)} total incl. GST</td><td>${inr(rp.total)}</td></tr></tbody></table>
-      <div class="muted" style="margin-top:4px">${Math.round(rp.share*100)}% of the ${esc(TIER_META[t].name)} package (${inr(r[t].total)}). Installation is shared out in proportion to device cost.</div>`:''}`;})():''}
-   <div class="muted" style="margin-top:6px">Positions are recommendations from the plan; confirm them at the site survey.</div></div>`;
+      <tr class="tot"><td>${esc(room.name)} total incl. GST</td><td>${inr(rp.total)}</td></tr></tbody></table>`):''}`;})():''}</div>`;
 }
 async function svgToPng(svg,scale){
   const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
@@ -1982,7 +2028,7 @@ function undo(){const p=P();if(!p) return;const h=hist(p);if(!h.undo.length){toa
 function redo(){const p=P();if(!p) return;const h=hist(p);if(!h.redo.length){toast('Nothing to redo.');return;}
   const nxt=h.redo.pop(),lab=(h.rlab||[]).pop()||'change';h.undo.push(h.last);h.lab.push(lab);h.last=nxt;h.t=0;histApply(p,nxt);toast('Redone: '+lab+'.');}
 function undoButtons(){const p=P();if(!p) return '';const h=hist(p);
-  return `<button class="btn sm undo" data-wf="undo" ${h.undo.length?'':'disabled'} title="Undo ${esc(h.lab.at(-1)||'')} (Ctrl+Z)" aria-label="Undo">↶<span class="hide-m"> Undo</span></button><button class="btn sm undo" data-wf="redo" ${h.redo.length?'':'disabled'} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>`;}
+  return `${h.undo.length?`<button class="btn sm ghost undo" data-wf="undo" title="Undo ${esc(h.lab.at(-1)||'')} (Ctrl+Z)">Undo</button>`:''}${h.redo.length?`<button class="btn sm ghost undo" data-wf="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>`:''}`;}
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='z') return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return;e.preventDefault();e.shiftKey?redo():undo();});
 // ---------- stages ----------
 const STAGE_LIST=['Enquiry','Site survey','Proposal sent','Negotiation','Won','Installed','Lost'];
@@ -2017,7 +2063,6 @@ function stepsOf(p){
   const inc=p.rooms.filter(r=>r.include);const si=stageIdx(p);const lost=p.stage==='Lost';
   return [
    {k:'client',n:'Client',done:!!(p.client&&p.client!=='New client')},
-   {k:'plan',n:'Floor plan',done:(p.plans||[]).some(x=>planSrc(x))},
    {k:'zones',n:'Spaces',done:p.rooms.length>0&&zonesOK(p)},
    {k:'questions',n:'Questions',done:!!p.questionsAnswered&&zonesOK(p)},
    {k:'rooms',n:'Room layouts',done:!!p.layoutsSkipped||(inc.length>0&&inc.every(r=>r.layout&&r.layout.src==='claude'))},
@@ -2263,18 +2308,10 @@ async function makeJobSheet(p,t){
 
 // ===== Layout: projects home, one-step-per-screen project view, summary, chat drawer =====
 S.screen='home';S.step=null;S.chat=false;S.homeFilter='active';
-const STEP_INFO={
- client:['Client details','Who the proposal is for. Name and site appear on every document.'],
- plan:['Floor plan','Upload a photo, screenshot or PDF of each floor.'],
- zones:['Spaces','Claude outlines each room. Choose which spaces to automate.'],
- questions:['Questions','Hubs, extras, retrofit rooms, RGB lighting, VRF and the client\'s state.'],
- rooms:['Room layouts','Check where each device goes, room by room. Drag a device to move it.'],
- proposal:['Proposal','Compare the packages, adjust the devices and send the proposal.'],
- order:['Order','Record the client\'s decision and create the paperwork.'],
- install:['Install','Order the devices, brief your team and complete the site survey.']};
+const STEP_INFO={client:['Client'],zones:['Plan and spaces'],questions:['Questions'],rooms:['Room layouts'],proposal:['Proposal'],order:['Order'],install:['Install']};
 const STEP_KEYS=Object.keys(STEP_INFO);
-function stepNow(p){const k=S.step||curStep(p).k;return STEP_KEYS.includes(k)?k:'client';}
-function goStep(k){S.step=k;S.sel=k==='rooms'?S.sel:S.sel;render();const st=$('#stage');if(st) st.scrollTop=0;try{window.scrollTo({top:0});}catch(e){}}
+function stepNow(p){const k=S.step==='plan'?'zones':S.step||curStep(p).k;return STEP_KEYS.includes(k)?k:'client';}
+function goStep(k){S.step=k==='plan'?'zones':k;if(k!=='rooms') S.sel=null;render();const st=$('#stage');if(st) st.scrollTop=0;try{window.scrollTo({top:0});}catch(e){}}
 // override older navigation helpers
 function stepClick(p,k){goStep(k);}
 function wfGoto(sel){const map={'[data-act=answer]':'questions','[data-act=confirm-zones]':'zones','.zonecard':'rooms'};const k=Object.entries(map).find(([s])=>sel.includes(s));goStep(k?k[1]:'zones');}
@@ -2301,36 +2338,32 @@ function renderHeader(){
   <button class="btn ${S.chat?'pri':''} owner-only" data-ui="chat" aria-label="Ask Claude">${ICON.chat.replace("<svg ","<svg width=\"16\" height=\"16\" ")}<span class="hide-m">Ask Claude</span></button>
   <button class="btn ghost owner-only" data-act="settings" aria-label="Settings">${ICON.gear}</button>`;
 }
+// ---------- a section that stays closed until it is needed; remembers if you opened it ----------
+S.folds={};
+function fold(key,title,body,cls){return `<details class="fold ${cls||''}" data-fold="${key}" ${S.folds[key]?'open':''}><summary>${title}</summary><div class="foldb">${body}</div></details>`;}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.fold&&d.isConnected) S.folds[d.dataset.fold]=d.open;},true);
 // ---------- home ----------
 function projVal(p){if(!p.rooms.some(r=>r.include)) return null;try{const r=calc(p);return {t:pkgOf(p),v:r[pkgOf(p)].total,min:Math.min(...tiersOn(p).map(k=>r[k].total))};}catch(e){return null;}}
 function stageCls(s){return {'Won':'good','Installed':'good','Lost':'bad','Proposal sent':'gold','Negotiation':'gold'}[s]||'';}
 function renderHome(){
-  const ps=S.projects;const due=dueProjects();const open=ps.filter(p=>['Proposal sent','Negotiation'].includes(p.stage));
-  const won=ps.filter(p=>['Won','Installed'].includes(p.stage)),lost=ps.filter(p=>p.stage==='Lost');
-  const sum=a=>a.reduce((s,p)=>s+((projVal(p)||{}).v||0),0);const rate=won.length+lost.length?Math.round(won.length/(won.length+lost.length)*100)+'%':'–';
+  const ps=S.projects;
   const filt={active:p=>!['Won','Installed','Lost'].includes(p.stage),won:p=>['Won','Installed'].includes(p.stage),lost:p=>p.stage==='Lost',all:()=>true};
   const list=ps.filter(filt[S.homeFilter]||filt.all);
-  const row=p=>{const v=projVal(p);const st=stepsOf(p);const n=st.filter(s=>s.done).length;const cur=curStep(p);const fu=p.followUp&&p.followUp<=today()&&!['Won','Lost','Installed'].includes(p.stage);
+  const row=p=>{const v=projVal(p);const cur=curStep(p);const fu=p.followUp&&p.followUp<=today()&&!['Won','Lost','Installed'].includes(p.stage);
     const firm=['Proposal sent','Negotiation','Won','Installed'].includes(p.stage);
     return `<div class="pcard" role="button" tabindex="0" data-act="open-project" data-id="${p.id}">
      <span class="pc-stage"><span class="chip ${stageCls(p.stage)}">${esc(p.stage||'Enquiry')}</span>${fu?'<span class="chip bad">Follow up</span>':''}</span>
      <span class="pc-who"><span class="pc-name">${esc(p.client||'Untitled')}${p.sample?' <span class="pc-sample">Sample</span>':''}</span><span class="pc-site">${esc(p.site||'No site yet')}</span></span>
-     <span class="pc-val">${v?(firm?`<b>${inr(v.v)}</b><span>${esc(TIER_META[v.t].name)}</span>`:`<b>${inr(v.min)}</b><span>Lowest package</span>`):'<span>No quote yet</span>'}</span>
-     <span class="pc-prog"><span class="bar" aria-hidden="true"><i style="width:${Math.round(n/st.length*100)}%"></i></span><span class="pc-next">${p.stage==='Installed'?'Complete':`Next: ${esc(STEP_INFO[cur.k][0])}`}</span></span>
+     <span class="pc-val">${v?(firm?`<b>${inr(v.v)}</b><span>${esc(TIER_META[v.t].name)}</span>`:`<b>${inr(v.min)}</b><span>and up</span>`):'<span>No quote yet</span>'}</span>
+     <span class="pc-prog"><span class="pc-next">${p.stage==='Installed'?'Complete':`Next: ${esc(STEP_INFO[cur.k][0])}`}</span></span>
      <button class="pc-menu" data-fx="menu" data-id="${p.id}" aria-label="Project options">${ICON.more||'⋯'}</button></div>`;};
   return `<div class="home">
    <div class="home-head"><h1>Projects</h1><button class="btn pri lg" data-act="new-project">${ICON.plus}New project</button></div>
    ${S.note?`<div class="warnbox">${esc(S.note)}</div>`:''}
-   <dl class="figs">
-    <div><dt>Open proposals</dt><dd><b>${open.length}</b><span>${inr(sum(open))}</span></dd></div>
-    <div class="${due.length?'alert':''}"><dt>Follow-ups due</dt><dd><b>${due.length}</b><span>${due.length?esc(due.slice(0,2).map(p=>p.client).join(', ')):'All caught up'}</span></dd></div>
-    <div><dt>Won</dt><dd><b>${won.length}</b><span>${inr(sum(won))}</span></dd></div>
-    <div><dt>Win rate</dt><dd><b>${rate}</b><span>${won.length} won, ${lost.length} lost</span></dd></div>
-   </dl>
    <div class="filters">${[['active','In progress'],['won','Won'],['lost','Lost'],['all','All']].map(([k,l])=>`<button class="${S.homeFilter===k?'on':''}" data-ui="filter" data-v="${k}">${l} <span>${ps.filter(filt[k]).length}</span></button>`).join('')}</div>
    ${!S.loaded?`<div class="busy"><span class="spin"></span>Loading…</div>`:''}
    ${S.loaded&&!list.length?`<div class="empty"><h2>${ps.length?'Nothing here':'Start your first project'}</h2><p>${ps.length?'No projects match this filter.':'Add the client, upload the floor plan and Claude maps the rooms for you.'}</p>${ps.length?'':`<button class="btn pri" data-act="new-project">${ICON.plus}New project</button>`}</div>`:''}
-   ${list.length?`<div class="ledger" role="list"><div class="ledger-head" aria-hidden="true"><span>Stage</span><span>Client and site</span><span class="r">Quote</span><span>Progress</span><span></span></div>${list.map(row).join('')}</div>`:''}</div>`;
+   ${list.length?`<div class="ledger" role="list">${list.map(row).join('')}</div>`:''}</div>`;
 }
 // ---------- project ----------
 function renderProjectScreen(p){
@@ -2339,24 +2372,35 @@ function renderProjectScreen(p){
   const rail=st.map((s,n)=>`<button class="s ${s.done?'done':''} ${s.k===k?'cur':''}" data-ui="step" data-k="${s.k}"><i>${s.done?'✓':n+1}</i><span>${esc(STEP_INFO[s.k][0])}</span></button>`).join('');
   const prev=STEP_KEYS[i-1],next=STEP_KEYS[i+1];
   let body='';try{body=stepBody(p,k);}catch(e){console.error(e);body=`<div class="warnbox">This step failed to load.</div>`;}
-  return `<div class="pview">
+  const side=PRICE_STEPS.includes(k)&&p.rooms.some(r=>r.include);
+  return `<div class="pview ${side?'':'wide'}">
    <nav class="rail" aria-label="Steps">${rail}</nav>
    <section class="stage" id="stage">
     <div class="mstep">${st.map((s,n)=>`<button class="${s.done?'done':''} ${s.k===k?'cur':''}" data-ui="step" data-k="${s.k}"><i>${s.done?'✓':n+1}</i>${s.k===k?`<span>${esc(STEP_INFO[s.k][0])}</span>`:''}</button>`).join('')}</div>
-    <div class="shead"><div class="eyebrow">Step ${i+1} of ${STEP_KEYS.length}</div><h1>${esc(STEP_INFO[k][0])}</h1><p>${esc(STEP_INFO[k][1])}</p>${stepActions(p,k)}</div>
+    <div class="shead"><h1>${esc(STEP_INFO[k][0])}</h1>${stepActions(p,k)}</div>
     <div class="sbody">${body}</div>
-    <div class="sfoot">${prev?`<button class="btn" data-ui="step" data-k="${prev}">← ${esc(STEP_INFO[prev][0])}</button>`:'<span></span>'}${next?`<button class="btn dark" data-ui="step" data-k="${next}">${esc(STEP_INFO[next][0])} →</button>`:''}</div>
+    <div class="sfoot">${prev?`<button class="btn ghost" data-ui="step" data-k="${prev}">Back</button>`:'<span></span>'}${next?nextBtn(p,k,next):''}</div>
    </section>
-   <aside class="summary">${renderSummary(p)}</aside>
+   ${side?`<aside class="summary">${renderSummary(p)}</aside>`:''}
   </div>
-  <div class="mbar">${mobileBar(p)}</div>`;
+  ${side?`<div class="mbar">${mobileBar(p)}</div>`:''}`;
 }
+// running prices sit beside the steps that change them; the other steps show their own
+const PRICE_STEPS=['zones','questions','rooms'];
+// one button moves the project on, and saves or confirms the step on the way
+function nextBtn(p,k,next){
+  const lab=esc(STEP_INFO[next][0]);const n=p.rooms.filter(r=>r.include).length;
+  if(k==='zones'){if(!p.rooms.length) return '';if(!zonesOK(p)) return `<button class="btn dark" data-act="confirm-zones" ${n?'':'disabled'}>Confirm ${n} space${n===1?'':'s'}</button>`;}
+  if(k==='questions'&&!p.questionsAnswered) return `<button class="btn dark" data-act="answer">Next: ${lab}</button>`;
+  if(k==='rooms'&&n&&!p.layoutsSkipped&&p.rooms.some(r=>r.include&&!(r.layout&&r.layout.src==='claude'))) return `<button class="btn dark" data-wf="skip-layouts" data-go="proposal">Next: ${lab}</button>`;
+  return `<button class="btn dark" data-ui="step" data-k="${next}">Next: ${lab}</button>`;
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){const k=a.dataset.go;setTimeout(()=>goStep(k),0);}},true);
 function stepActions(p,k){
   const inc=p.rooms.filter(r=>r.include);const unread=inc.filter(r=>!(r.layout&&r.layout.src==='claude')).length;
   const A={
-   zones:p.rooms.length&&zonesOK(p)?`<button class="btn" data-ui="edit-spaces">Change which spaces</button>`:'',
-   rooms:inc.length?`${sample?`<button class="btn" data-act="read-all" ${S.layoutBusy?'disabled':''}>${ICON.spark}${unread?`Read ${unread} room layout${unread===1?'':'s'}`:'Re-read all layouts'}</button>`:''}${unread&&!p.layoutsSkipped?`<button class="btn ghost" data-wf="skip-layouts">Skip for now</button>`:''}`:'',
-   proposal:`<span class="narrow-only"><button class="btn dark" data-act="pdf" ${downloads?'':'disabled'}>${ICON.doc}Proposal PDF</button><button class="btn" data-wf="client-page" ${downloads?'':'disabled'}>Client page</button></span>${stageIdx(p)<2?`<button class="btn" data-wf="stage" data-v="Proposal sent">Mark as sent</button>`:''}`,
+   rooms:inc.length?`${sample?`<button class="btn" data-act="read-all" ${S.layoutBusy?'disabled':''}>${ICON.spark}${unread?`Read ${unread} room layout${unread===1?'':'s'}`:'Re-read all layouts'}</button>`:''}`:'',
+   proposal:`<button class="btn dark" data-act="pdf" ${downloads?'':'disabled'}>${ICON.doc}Proposal PDF</button><button class="btn" data-wf="client-page" ${downloads?'':'disabled'}>Client page</button>${stageIdx(p)<2?`<button class="btn" data-wf="stage" data-v="Proposal sent">Mark as sent</button>`:''}`,
   };
   return A[k]?`<div class="sact">${A[k]}</div>`:'';
 }
@@ -2364,9 +2408,8 @@ function stepBody(p,k){
   const r=calc(p);const t=r[S.tier]||r[tiersOn(p)[0]];
   switch(k){
    case 'client': return clientForm(p);
-   case 'plan': return planStep(p);
-   case 'zones': {S.noZV=true;try{return renderPlan(p);}finally{S.noZV=false;}}
-   case 'questions': return `${renderQuestions(p).replace('>See the quote</button>','>Save and continue</button>')}${hubCard(p,t)}${vrfCard(p,t)}${packagesCard(p)}`;
+   case 'zones': return renderPlan(p);
+   case 'questions': return renderQuestions(p,t);
    case 'rooms': return roomsStep(p);
    case 'proposal': return renderQuote();
    case 'order': return orderStep(p);
@@ -2376,40 +2419,32 @@ function stepBody(p,k){
 }
 function clientForm(p){
   const f=(id,l,v,type,ph)=>`<label class="f">${l}<input type="${type||'text'}" value="${esc(v||'')}" placeholder="${ph||''}" data-cf="${id}"></label>`;
-  return `<div class="card"><div class="fgrid">${f('client','Client name',p.client==='New client'?'':p.client,'text','Mr & Mrs Sharma')}${f('site','Site',p.site,'text','4BHK, Siliguri')}${f('phone','Client mobile',p.phone,'tel','98300 00000')}${f('email','Client email',p.email,'email','name@email.com')}</div></div>
-   <div class="card"><div class="fgrid"><label class="f">Stage<select data-wf-stage>${STAGE_LIST.map(s=>`<option ${s===(p.stage||'Enquiry')?'selected':''}>${s}</option>`).join('')}</select></label>
-   ${['Proposal sent','Negotiation'].includes(p.stage)?`<label class="f">Follow up on<input type="date" value="${esc(p.followUp||'')}" data-wf-fu></label>`:''}</div>
-   ${mcp?`<div style="margin-top:10px">${ntBar(p)}</div>`:''}</div>`;
-}
-function planStep(p){
-  const plans=p.plans||[];const plan=plans.find(x=>x.floor===S.floor)||plans[0];if(plan&&plan.floor!==S.floor) S.floor=plan.floor;const src=planSrc(plan);
-  const floors=`<div class="floors">${plans.map(x=>`<button class="${x.floor===S.floor?'on':''}" data-act="floor" data-f="${x.floor}">${esc(x.label||'Floor '+x.floor)}${planSrc(x)?' ✓':''}</button>`).join('')}<button data-act="add-floor">+ Add floor</button></div>`;
-  if(!src) return `${floors}<label class="dropzone">${ICON.upload}<b>Upload the floor plan${plan?' for '+esc(plan.label||'Floor '+plan.floor):''}</b><span>Photo, screenshot or PDF</span><input type="file" accept="image/*,application/pdf" data-act="upload-plan" hidden></label>`;
-  return `${floors}<div class="planprev"><img src="${src}" alt="Floor plan"></div><div class="row" style="margin-top:10px"><label class="btn">${ICON.upload}Replace plan<input type="file" accept="image/*,application/pdf" data-act="upload-plan" hidden></label></div>`;
+  return `<div class="card"><div class="fgrid cform">${f('client','Client name',p.client==='New client'?'':p.client,'text','Mr & Mrs Sharma')}${f('site','Site',p.site,'text','4BHK, Siliguri')}${f('phone','Client mobile',p.phone,'tel','98300 00000')}${f('email','Client email',p.email,'email','name@email.com')}
+   <label class="f">Stage<select data-wf-stage>${STAGE_LIST.map(s=>`<option ${s===(p.stage||'Enquiry')?'selected':''}>${s}</option>`).join('')}</select></label>
+   ${['Proposal sent','Negotiation'].includes(p.stage)?`<label class="f">Follow up on<input type="date" value="${esc(p.followUp||'')}" data-wf-fu></label>`:''}</div></div>`;
 }
 function packagesCard(p){
   const tiers=tiersOn(p);
-  return `<div class="card owner-only"><h3>Packages in the proposal</h3><div class="sub">Untick a package to leave it out of the proposal and client page.</div>
-   <div class="chkgrid" style="margin-top:8px">${TIERS.map(k=>`<label class="chk"><input type="checkbox" data-act="show-tier" data-t="${k}" ${tiers.includes(k)?'checked':''}>${TIER_META[k].name}</label>`).join('')}</div>
-   <div class="row" style="margin-top:10px">${p.customOn?`<span class="muted">Custom package is on – set it up in the Proposal step.</span>`:`<button class="btn" data-act="custom-on">${ICON.plus}Add a custom package</button>`}</div></div>`;
+  return fold('pk','Choose which packages to show',`<div class="chkgrid">${TIERS.map(k=>`<label class="chk"><input type="checkbox" data-act="show-tier" data-t="${k}" ${tiers.includes(k)?'checked':''}>${TIER_META[k].name}</label>`).join('')}</div>
+   ${p.customOn?'':`<button class="btn sm" style="margin-top:12px" data-act="custom-on">${ICON.plus}Add a custom package</button>`}`,'owner-only');
 }
 function roomsStep(p){
   const inc=p.rooms.filter(r=>r.include);if(!inc.length) return `<div class="empty"><h3>No spaces yet</h3><p>Choose the spaces to automate first.</p><button class="btn dark" data-ui="step" data-k="zones">Go to spaces</button></div>`;
   const res=calc(p)[S.tier]||calc(p)[tiersOn(p)[0]];if(!inc.some(r=>r.id===S.sel)) S.sel=inc[0].id;const sel=inc.find(r=>r.id===S.sel);
-  const cards=inc.map(r=>{const its=roomItems(r,res,p);const rp=roomPrice(its,res);const read=r.layout&&r.layout.src==='claude';
-    return `<button class="rcard ${r.id===S.sel?'on':''}" data-ui="room" data-id="${r.id}"><b>${esc(r.name)}</b><span>${its.reduce((s,i)=>s+i.qty,0)} devices</span><span class="rv">${rp?inr(rp.total):'–'}</span><i class="${read?'ok':''}" title="${read?'Layout read from plan':'Estimated layout'}"></i></button>`;}).join('');
-  return `<div class="rgrid">${cards}</div>${renderZoneView(p,sel)}${renderRoomEditor(sel)}`;
+  const cards=inc.map(r=>{const its=roomItems(r,res,p);const rp=roomPrice(its,res);
+    return `<button class="rcard ${r.id===S.sel?'on':''}" data-ui="room" data-id="${r.id}"><b>${esc(r.name)}</b><span>${its.reduce((s,i)=>s+i.qty,0)} devices</span><span class="rv">${rp?inr(rp.total):'–'}</span></button>`;}).join('');
+  return `<div class="rgrid">${cards}</div>${renderZoneView(p,sel)}${renderRoomEditor(sel,true)}`;
 }
 function orderStep(p){
   const tiers=tiersOn(p);const r=calc(p);const o=p.outcome;
   return `<div class="card"><h3>Client's choice</h3><div class="pkgpick">${tiers.map(k=>`<button class="${k===pkgOf(p)?'on':''}" data-ui="pkg" data-v="${k}"><b>${esc(TIER_META[k].name)}</b><span>${inr(r[k].total)}</span></button>`).join('')}</div>
    <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn dark" data-wf="stage" data-v="Won">Mark won</button><button class="btn" data-wf="stage" data-v="Negotiation">Still negotiating</button><button class="btn ghost" data-wf="stage" data-v="Lost">Mark lost</button></div>
    ${o&&o.stage===p.stage?`<div class="note">${esc(o.stage)}${o.reason?' – '+esc(o.reason):''}${o.note?' · '+esc(o.note):''} <a href="#" data-ui="outcome">Edit</a></div>`:''}</div>
-   ${mcp?`<div class="card"><h3>Zoho Books</h3><div class="sub">Draft estimate for the chosen package, then a sales order once it's won.</div>${zbQuoteBar(p)}${(p.zoho&&p.zoho.est&&p.zoho.est[pkgOf(p)])?`<div class="row" style="margin-top:8px"><button class="btn" data-wf="so">Create sales order</button></div>`:''}</div>
+   ${mcp?`<div class="card"><h3>Zoho Books</h3>${zbQuoteBar(p)}${(p.zoho&&p.zoho.est&&p.zoho.est[pkgOf(p)])?`<div class="row" style="margin-top:8px"><button class="btn" data-wf="so">Create sales order</button></div>`:''}</div>
    <div class="card"><h3>Notion</h3>${ntBar(p)}</div>`:`<div class="card"><div class="muted">Open the app on claude.ai to send estimates to Zoho Books and update Notion.</div></div>`}`;
 }
 function installStep(p){
-  return `<div class="card"><h3>Before installation</h3><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">
+  return `<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">
     ${mcp?`<button class="btn" data-zact="po">Purchase orders</button>`:''}<button class="btn" data-wf="jobsheet" ${downloads?'':'disabled'}>Installer job sheet</button>
     ${p.stage!=='Installed'?`<button class="btn dark" data-wf="stage" data-v="Installed">Mark installed</button>`:'<span class="chip good">Installed</span>'}</div></div>${renderSurvey(p)}`;
 }
@@ -2421,18 +2456,15 @@ function renderSummary(p){
   if(!inc.length) return `<div class="sum"><div class="lab">Quote</div><p class="muted">The quote appears once the spaces are chosen.</p></div>`;
   const r=calc(p);if(!tiers.includes(S.tier)) S.tier=tiers.includes(pkgOf(p))?pkgOf(p):tiers[0];const t=r[S.tier];const is=issues(p);
   return `<div class="sum">
-   <div class="lab">Packages</div>
    <div class="plist2">${tiers.map(k=>`<button class="${k===S.tier?'on':''}" data-act="tier" data-t="${k}"><span>${esc(TIER_META[k].name)}${k===pkgOf(p)&&stageIdx(p)>=4?' <em>chosen</em>':''}</span><b>${inr(r[k].total)}</b></button>`).join('')}</div>
-   <div class="bigtot"><span>${esc(TIER_META[S.tier].name)} total</span><b>${inr(t.total)}</b><small>incl. GST · ${t.devices} devices</small></div>
    <div class="cost mrg"><span>Margin</span><b style="color:${t.marginOk?'var(--good)':'var(--bad)'}">${Math.round(t.marginPct*100)}%</b><small>${inr(t.margin)}</small></div>
    ${is.length?`<div class="issues">${is.map(([m,k])=>`<button data-ui="step" data-k="${k}"><span>!</span>${esc(m)}</button>`).join('')}</div>`:''}
-   <div class="sum-act"><button class="btn dark" data-act="pdf" ${downloads?'':'disabled'}>${ICON.doc}Proposal PDF</button><button class="btn" data-wf="client-page" ${downloads?'':'disabled'}>Client page</button></div>
    ${p.followUp&&!['Won','Lost','Installed'].includes(p.stage)?`<div class="fu ${p.followUp<=today()?'due':''}">Follow up ${p.followUp<=today()?'due':'on'} ${esc(fmtDate(p.followUp))}</div>`:''}
   </div>`;
 }
 function mobileBar(p){
   const inc=p.rooms.filter(r=>r.include);if(!inc.length) return '';const r=calc(p);const tiers=tiersOn(p);const t=r[S.tier]||r[tiers[0]];const is=issues(p);
-  return `<select data-ui-tier aria-label="Package">${tiers.map(k=>`<option value="${k}" ${k===S.tier?'selected':''}>${esc(TIER_META[k].name)}</option>`).join('')}</select><b>${inr(t.total)}</b>${is.length?`<button class="mb-issue" data-ui="step" data-k="${is[0][1]}">! ${is.length}</button>`:''}<button class="btn dark sm" data-act="pdf" ${downloads?'':'disabled'} aria-label="Proposal PDF">${ICON.doc}</button>`;
+  return `<select data-ui-tier aria-label="Package">${tiers.map(k=>`<option value="${k}" ${k===S.tier?'selected':''}>${esc(TIER_META[k].name)}</option>`).join('')}</select><b>${inr(t.total)}</b>${is.length?`<button class="mb-issue" data-ui="step" data-k="${is[0][1]}">! ${is.length}</button>`:''}`;
 }
 // ---------- events ----------
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ui]');if(!a) return;const p=P();const k=a.dataset.ui;
@@ -2446,7 +2478,6 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-ui]');if(!
    case 'room': S.sel=a.dataset.id;render();break;
    case 'pkg': S.lastAction='package choice';p.pkg=a.dataset.v;S.tier=p.pkg;saveProject(p);render();if(typeof ntAuto==='function') ntAuto(p,'package set to '+TIER_META[p.pkg].name);break;
    case 'outcome': outcomeDialog(p,p.stage);break;
-   case 'edit-spaces': S.lastAction='reopen spaces';p.zonesConfirmed=false;saveProject(p);render();toast('Spaces reopened – tick or untick, then confirm. Undo goes back.');break;
   }});
 document.addEventListener('change',e=>{const el=e.target;const p=P();if(!p) return;
   if(el.matches('[data-ui-tier]')){S.tier=el.value;render();}
@@ -2472,7 +2503,7 @@ function newProjectDialog(){
 {const _nb=ntBar;ntBar=function(p){return p&&p.sample?'':_nb(p);};}
 {const _na=ntAuto;ntAuto=function(p,w){if(p&&p.sample) return;return _na(p,w);};}
 {const _rh=renderHome;renderHome=function(){const all=S.projects;S.projects=all.filter(p=>!p.sample||S.homeFilter==='samples');let h;try{h=_rh();}finally{S.projects=all;}return h;};}
-function sampleBanner(p){return p.sample?`<div class="samplebar"><span class="chip gold">Sample</span><span>This is a sample project – it stays out of your numbers, Zoho and Notion.</span><button class="btn sm dark" data-fx="activate">Make it an active project</button></div>`:'';}
+function sampleBanner(p){return p.sample?`<div class="samplebar"><span class="chip gold">Sample</span><span>Not counted in your numbers, Zoho or Notion.</span><button class="btn sm dark" data-fx="activate">Make it an active project</button></div>`:'';}
 {const _ps=renderProjectScreen;renderProjectScreen=function(p){return _ps(p).replace('<div class="shead">',sampleBanner(p)+'<div class="shead">');};}
 // ---------- delete ----------
 function deleteDialog(p){
@@ -2520,7 +2551,7 @@ function curtainTab(p){
   const sel=(r,i,k,opts,v)=>`<select data-cur="${r.id}" data-i="${i}" data-k="${k}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
   const inp=(r,i,k,v,ph,type)=>`<input type="${type||'number'}" min="0" step="0.5" inputmode="decimal" value="${esc(v||'')}" placeholder="${ph||''}" data-cur="${r.id}" data-i="${i}" data-k="${k}">`;
   if(!rs.length) return `<div class="card"><h3>Curtain measurements</h3><div class="muted">No curtain openings in this project. Add openings to a room in the room editor first.</div></div>`;
-  return `<div class="card"><div class="row" style="flex-wrap:wrap;gap:10px"><div style="flex:1;min-width:220px"><h3>Curtain measurements</h3><div class="sub">Measure each window or balcony door for the track and curtain order. Measured widths replace the plan estimate in the quote.</div></div>
+  return `<div class="card"><div class="row" style="flex-wrap:wrap;gap:10px"><div style="flex:1;min-width:220px"><div class="sub">Measured widths replace the plan estimate in the quote.</div></div>
    <div class="seg">${Object.keys(CU).map(k=>`<button class="${u===k?'on':''}" data-fx="cunit" data-v="${k}">${CU[k]}</button>`).join('')}</div>
    <button class="btn dark" data-fx="curtain-pdf" ${downloads?'':'disabled'}>${ICON.doc}Curtain order PDF</button></div></div>
   ${rs.map(r=>{const C=r.curtains||[];return `<div class="card curtroom"><div class="row"><h3 style="flex:1">${esc(r.name)}</h3><span class="muted">${esc(motor(r))}</span>
@@ -2553,7 +2584,7 @@ async function makeCurtainOrder(p){
 }
 // install step: tabs for the survey and curtains
 {const _is=installStep;installStep=function(p){const tab=S.surveyTab||'survey';const n=curtainRooms(p).reduce((s,r)=>s+(+r.open||0),0);const done=curtainRooms(p).reduce((s,r)=>s+(r.curtains||[]).slice(0,+r.open||0).filter(c=>+c.w>0).length,0);
-  const tabs=`<div class="subtabs"><button class="${tab==='survey'?'on':''}" data-fx="stab" data-v="survey">Site survey</button><button class="${tab==='curtains'?'on':''}" data-fx="stab" data-v="curtains">Curtains${n?` <span>${done}/${n}</span>`:''}</button></div>`;
+  const tabs=`<div class="subtabs"><button class="${tab==='survey'?'on':''}" data-fx="stab" data-v="survey">Site survey <span>${p.rooms.filter(r=>r.include&&r.survey&&r.survey.done).length}/${p.rooms.filter(r=>r.include).length}</span></button><button class="${tab==='curtains'?'on':''}" data-fx="stab" data-v="curtains">Curtains${n?` <span>${done}/${n}</span>`:''}</button></div>`;
   const full=_is(p);const head=full.slice(0,full.indexOf('</div></div>')+12);
   return head+tabs+(tab==='curtains'?curtainTab(p):full.slice(head.length));};}
 // ---------- rooms step: hubs and whole-house items as their own groups ----------
@@ -2566,8 +2597,7 @@ async function makeCurtainOrder(p){
   return h.replace('<div class="rgrid">','<div class="rgrid">'+cards);};}
 function groupCard(g,res){const G=S.settings.pricing.gst;const rp=roomPrice(g.its,res);
   return `<div class="card"><div class="row"><h3 style="flex:1">${esc(g.name)}${rp?` <span class="zprice">${inr(rp.total)} <small>incl. GST</small></span>`:''}</h3></div>
-   <div class="sub">${g.name==='Hubs'?'The hubs serve the whole home, so they are priced on their own rather than inside a room.':'Items that serve the whole home rather than one room.'}</div>
-   <table class="bom" style="margin-top:10px"><thead><tr><th>Device</th><th class="r">Qty</th><th class="r">Unit incl. GST</th><th class="r">Amount</th></tr></thead><tbody>${g.its.map(i=>`<tr><td>${esc(cleanName(i.item))}</td><td class="r">${i.qty}</td><td class="r">${inr(i.rate*(1+G))}</td><td class="r">${inr(i.qty*i.rate*(1+G))}</td></tr>`).join('')}</tbody></table></div>`;}
+   <table class="bom" style="margin-top:10px"><thead><tr><th>Device</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>${g.its.map(i=>`<tr><td>${esc(cleanName(i.item))}</td><td class="r">${i.qty}</td><td class="r">${inr(i.qty*i.rate*(1+G))}</td></tr>`).join('')}</tbody></table></div>`;}
 // ---------- events ----------
 document.addEventListener('click',e=>{const a=e.target.closest('[data-fx],[data-roomplan-del]');if(!a) return;e.preventDefault();e.stopPropagation();const p=P();
   if(a.dataset.roomplanDel){const r=p.rooms.find(x=>x.id===a.dataset.roomplanDel);if(r){S.lastAction='remove room plan';delete r.plan;if(r.layout&&r.layout.from==='room') delete r.layout;S.layoutTried[r.id]=0;saveProject(p);render();}return;}
@@ -2654,7 +2684,7 @@ function createQuick(){
   S.projects.unshift(p);S.cur=p.id;S.screen='project';S.step='proposal';S.tier='Low';closeDialog();S.lastAction='__auto';saveProject(p,true);render();
   toast('Rough prices ready. Upload the floor plan later to make it a full project.');
 }
-function quickBanner(p){return p.quick?`<div class="samplebar"><span class="chip gold">Quick quote</span><span>Rough prices from the size of the home. Upload the floor plan to make it a full project – the rooms will be re-measured from the plan.</span><button class="btn sm dark" data-ui="step" data-k="plan">Add floor plan</button></div>`:'';}
+function quickBanner(p){return p.quick?`<div class="samplebar"><span class="chip gold">Quick quote</span><span>Rough prices. Upload the floor plan for a measured quote.</span><button class="btn sm dark" data-ui="step" data-k="zones">Add floor plan</button></div>`:'';}
 {const _ps2=renderProjectScreen;renderProjectScreen=function(p){let h=_ps2(p);if(p.quick) h=h.replace(/<div class="samplebar">[\s\S]*?<\/div>/,'').replace('<div class="shead">',quickBanner(p)+'<div class="shead">');return h;};}
 {const _up=uploadPlan;uploadPlan=async function(file){const p=P();if(p&&p.quick){S.lastAction='turn quick quote into a project';p.rooms=p.rooms.filter(r=>!r.quick);p.quick=false;p.zonesConfirmed=false;p.questionsAnswered=false;p.layoutsSkipped=false;if(/quick quote/.test(p.site||'')) p.site=p.site.replace(' (quick quote)','');saveProject(p);}return _up.apply(this,arguments);};}
 {const _rh5=renderHome;renderHome=function(){return _rh5().replace(/(<button class="btn pri lg" data-act="new-project">)/,'<span class="hbtns"><button class="btn lg" data-qq>Quick quote</button>$1').replace(/(New project<\/button>)(<\/div>\s*\$?)/,'$1</span>$2');};}
@@ -2679,7 +2709,7 @@ function shotList(p){
 }
 function photoTab(p){
   const L=shotList(p);const sh=p.shots||{};const done=L.filter(x=>(sh[x.k]||[]).length).length;let last='';
-  return `<div class="card"><div class="row"><div style="flex:1"><h3>Photo checklist</h3><div class="sub">Take these on the site visit so nothing has to be re-checked later. ${done} of ${L.length} done.</div></div><div class="bar" style="width:140px"><i style="width:${L.length?Math.round(done/L.length*100):0}%"></i></div></div>
+  return `<div class="card"><div class="sub">Take these on the site visit.</div>
    ${!assets?'<div class="warnbox">Open the app on claude.ai to upload photos.</div>':''}
    <div class="shots">${L.map(x=>{const ph=sh[x.k]||[];const hd=x.room!==last?`<div class="shot-room">${esc(x.room)}</div>`:'';last=x.room;
      return `${hd}<div class="shot ${ph.length?'ok':''}"><i>${ph.length?'✓':''}</i><span>${esc(x.what)}</span><div class="shot-ph">${ph.map(a=>`<img src="/_blob/${esc(a)}" alt="">`).join('')}</div>
@@ -2897,7 +2927,7 @@ function fitStats(p){const L=fitLines(p);const f=p.fit||{};const done=L.filter(x
 function fitTab(p){
   const {L,done,n}=fitStats(p);const f=p.fit||{};let last='';
   const all=n&&done===n;
-  return `<div class="card fitcard"><div class="row"><div style="flex:1"><h3>Fitting checklist</h3><div class="sub">${esc(TIER_META[pkgOf(p)].name)} package. Tick each device once it is fitted and paired – add a photo of the finished point. ${done} of ${n} done.</div></div><div class="bar" style="width:140px"><i style="width:${n?Math.round(done/n*100):0}%"></i></div></div>
+  return `<div class="card fitcard"><div class="sub">Tick each device in the ${esc(TIER_META[pkgOf(p)].name)} package once it is fitted and paired.</div>
    ${all&&p.stage!=='Installed'?`<div class="okbox">Everything is fitted. <button class="btn sm dark" data-wf="stage" data-v="Installed">Mark installed</button> <button class="btn sm" data-lx="handover">Handover pack</button></div>`:''}
    ${!assets?'<div class="warnbox">Open the app on claude.ai to add photos.</div>':''}
    <div class="fits">${L.map(x=>{const s=f[x.k]||{};const ph=s.ph||[];const hd=x.room!==last?`<div class="shot-room">${esc(x.room)} <span>${L.filter(y=>y.room===x.room&&f[y.k]&&f[y.k].done).length}/${L.filter(y=>y.room===x.room).length}</span></div>`:'';last=x.room;
@@ -2905,7 +2935,7 @@ function fitTab(p){
       <button class="fitchk" data-lx="fit" data-k="${esc(x.k)}" aria-pressed="${s.done?'true':'false'}" aria-label="Fitted">${s.done?'✓':''}</button>
       <div class="fitb"><div class="fitn">${x.code?`<em>${esc(x.code)}</em>`:''}<b>${esc(x.label||x.name)}</b>${x.qty>1?` <span class="q">× ${x.qty}</span>`:''}</div>
        <div class="muted">${esc(x.label?x.name:'')}${x.where?(x.label?' · ':'')+esc(x.where):''}${s.done&&s.at?` · fitted ${new Date(s.at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}`:''}</div>
-       <input type="text" class="fitnote" data-fitnote="${esc(x.k)}" value="${esc(s.note||'')}" placeholder="Note for the office (optional)">
+       <input type="text" class="fitnote" data-fitnote="${esc(x.k)}" value="${esc(s.note||'')}" placeholder="Add a note">
        ${ph.length?`<div class="shot-ph">${ph.map(a=>`<img src="/_blob/${esc(a)}" alt="">`).join('')}</div>`:''}</div>
       <label class="btn sm" ${assets?'':'hidden'}>${ICON.camera}<span class="hide-m">${ph.length?'Add':'Photo'}</span><input type="file" accept="image/*" capture="environment" data-fitph="${esc(x.k)}" hidden></label></div>`;}).join('')}</div></div>`;
 }
@@ -2920,13 +2950,14 @@ document.addEventListener('change',async e=>{const el=e.target;const p=P();if(!p
   h=h.replace(/(<div class="subtabs">)/,`$1<button class="${tab==='fitting'?'on':''}" data-fx="stab" data-v="fitting">Fitting <span>${done}/${n}</span></button>`);
   if(tab==='fitting'){const i=h.indexOf('<div class="subtabs">');const j=h.indexOf('</div>',i)+6;h=h.slice(0,j)+fitTab(p);}
   return h;};}
-// progress on the summary and on the home card
-{const _rs=renderSummary;renderSummary=function(p){let h=_rs(p);if(!['Won','Installed'].includes(p.stage)) return h;const {done,n}=fitStats(p);if(!n) return h;
-  return h.replace('<div class="sum-act">',`<button class="fitprog" data-ui="step" data-k="install" data-fitgo="1"><span>Fitting</span><b>${done}/${n}</b><i><s style="width:${Math.round(done/n*100)}%"></s></i></button><div class="sum-act">`);};}
+// progress on the home list
 document.addEventListener('click',e=>{if(e.target.closest('[data-fitgo]')) S.surveyTab='fitting';},true);
 {const _rhm=renderHome;renderHome=function(){let h=_rhm();
   for(const p of S.projects){if(p.stage!=='Won') continue;const {done,n}=fitStats(p);if(!n||!done) continue;
     h=h.replace(new RegExp(`(data-id="${p.id}"[\\s\\S]*?<span class="pc-next">)Next: [^<]*`),`$1Fitting ${done}/${n} devices`);}
+  // only offer filters that lead somewhere
+  h=h.replace(/<button class="" data-ui="filter"[^>]*>[^<]*<span>0<\/span><\/button>/g,'');
+  if(!/data-ui="filter" data-v="(won|lost|samples)"/.test(h)&&['active','all'].includes(S.homeFilter)) h=h.replace(/<div class="filters">[\s\S]*?<\/div>/,'');
   return h;};}
 {const _ss=setStage;setStage=function(p,st,opt){if(p&&st==='Installed'&&p.stage!=='Installed'){p.installedAt=p.installedAt||_isoDay();}return _ss(p,st,opt);};}
 
