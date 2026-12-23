@@ -47,7 +47,7 @@ function renderHome(){
     const firm=['Proposal sent','Negotiation','Won','Installed'].includes(p.stage);
     return `<div class="pcard" role="button" tabindex="0" data-act="open-project" data-id="${p.id}">
      <span class="pc-stage"><span class="chip ${stageCls(p.stage)}">${esc(p.stage||'Enquiry')}</span>${fu?'<span class="chip bad">Follow up</span>':''}</span>
-     <span class="pc-who"><span class="pc-name">${esc(p.client||'Untitled')}${p.sample?' <span class="pc-sample">Sample</span>':''}</span><span class="pc-site">${esc(p.site||'No site yet')}</span></span>
+     <span class="pc-who"><span class="pc-name">${esc(p.client||'Untitled')}${p.sample?' <span class="pc-sample">Sample</span>':''}${p.from&&is3(p)?' <span class="pc-sample">3D</span>':''}</span><span class="pc-site">${esc(p.site||'No site yet')}</span></span>
      <span class="pc-val">${v?(firm?`<b>${inr(v.v)}</b><span>${esc(TIER_META[v.t].name)}</span>`:`<b>${inr(v.min)}</b><span>and up</span>`):'<span>No quote yet</span>'}</span>
      <span class="pc-prog"><span class="pc-next">${p.stage==='Installed'?'Complete':`Next: ${esc(STEP_INFO[cur.k][0])}`}</span></span>
      <button class="pc-menu" data-fx="menu" data-id="${p.id}" aria-label="Project options">${ICON.more||'⋯'}</button></div>`;};
@@ -96,7 +96,7 @@ function stepActions(p,k){
   const inc=p.rooms.filter(r=>r.include);const unread=inc.filter(r=>!(r.layout&&r.layout.src==='claude')).length;
   const A={
    view3d:is3(p)?v3actions(p):'',
-   rooms:inc.length&&!is3(p)?`${sample?`<button class="btn" data-act="read-all" ${S.layoutBusy?'disabled':''}>${ICON.spark}${unread?`Read ${unread} room layout${unread===1?'':'s'}`:'Re-read all layouts'}</button>`:''}`:'',
+   rooms:inc.length&&!is3(p)?`${can3D(p)?`<button class="btn v3own" data-v3m="ask" data-id="${p.id}">Recreate in 3D</button>`:''}${sample?`<button class="btn" data-act="read-all" ${S.layoutBusy?'disabled':''}>${ICON.spark}${unread?`Read ${unread} room layout${unread===1?'':'s'}`:'Re-read all layouts'}</button>`:''}`:'',
    proposal:`<button class="btn dark" data-act="pdf" ${downloads?'':'disabled'}>${ICON.doc}Proposal PDF</button><button class="btn" data-wf="client-page" ${downloads?'':'disabled'}>Client page</button>${stageIdx(p)<2?`<button class="btn" data-wf="stage" data-v="Proposal sent">Mark as sent</button>`:''}`,
   };
   return A[k]?`<div class="sact">${A[k]}</div>`:'';

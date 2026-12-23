@@ -15,6 +15,17 @@ const v3hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const
 const v3proj=id=>S.projects.find(x=>x.id===id);
 function v3load(){if(!V3.modP) V3.modP=import('./plan3d.js').then(m=>V3.mod=m).catch(e=>{console.error(e);V3.modP=null;V3.noMod=true;render();throw e;});return V3.modP;}
 
+// ---------- an older project, made again with 3D: a copy, so the original and what was sent from it stay as they are ----------
+const can3D=p=>!!(p&&!p.d3&&!p.quick&&!V3.noMod&&(p.plans||[]).some(x=>planSrc(x)&&p.rooms.some(r=>r.floor===x.floor&&r.box)));
+function recreate3D(p){const c=clone(p);for(const k of ['zoho','notion','pics3','sent3','proposalAt','followUp','outcome','installedAt','handover','fit','_local']) delete c[k];
+  Object.assign(c,{id:uid('p'),from:p.id,created:new Date().toISOString(),stage:'Enquiry',revisions:[],chat:[],zonesConfirmed:zonesOK(p),layoutsSkipped:false,d3:{v:1,keep:true,...(p.pkg?{rec:p.pkg}:{})}});delete c.pkg;
+  for(const r of c.rooms) delete r.layout;S.projects.unshift(c);S.cur=c.id;S.screen='project';S.sel=null;S.lastAction='__auto';closeDialog();saveProject(c,true);goStep(c.zonesConfirmed?'view3d':'zones');if(!c.zonesConfirmed) toast('Check and confirm the spaces. Claude then builds the 3D view.');}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v3m]');if(!b) return;e.preventDefault();e.stopPropagation();const p=v3proj(b.dataset.id);if(!p) return;
+  if(b.dataset.v3m==='go'){recreate3D(p);return;}if(b.dataset.v3m==='open'){closeDialog();S.cur=p.id;S.screen='project';S.step=null;S.sel=null;render();return;}
+  const made=S.projects.find(x=>x.from===p.id);
+  dialog(`<h3>Recreate ${esc(p.client||'this project')} in 3D?</h3><div>${made?'You have already recreated this project. You can open that one, or make another copy. ':''}This makes a new copy with the same client, plan, spaces, answers and prices. Claude then reads the walls, doors and furniture for the 3D view.</div><div class="muted">This project stays as it is. The copy starts as an enquiry with no Zoho estimate or Notion page, and its proposals start again from v1.</div>
+   <div class="row"><span class="spacer"></span><button class="btn" data-act="close-dlg">Cancel</button>${made?`<button class="btn" data-v3m="open" data-id="${made.id}">Open the 3D one</button>`:''}<button class="btn pri" data-v3m="go" data-id="${p.id}">${made?'Make another copy':'Recreate in 3D'}</button></div>`);},true);
+
 // ---------- floors: from the saved text to a model ----------
 function v3floors(p){const out=[];for(const plan of p.plans||[]){const f=p.d3&&p.d3.fl&&p.d3.fl['f'+plan.floor];if(!f) continue;f.m.forEach((str,lv)=>out.push({plan,lv,str,est:!!f.est,label:f.m.length>1?(lv?'First floor':'Ground floor'):plan.label||'Floor '+plan.floor}));}return out;}
 function v3model(p,i){const q=v3floors(p)[i];if(!q||!V3.mod) return null;const k=p.id+'.'+q.plan.floor+'.'+q.lv,types=p.rooms.map(r=>r.id+r.type).join();let c=V3.cache[k];
@@ -27,7 +38,7 @@ function v3layouts(p,m,est,first){let cur=[];m.rooms.forEach((r,n)=>{const room=
   const had=room.layout&&room.layout.from==='3d'?room.layout.windows.length:null;
   room.layout={w_ft:Math.round(L.w_ft*10)/10,h_ft:Math.round(L.h_ft*10)/10,doors:L.doors.map(o=>({wall:o.wall,at:d(o.at),width:d(o.width),...(o.main?{main:true}:{}),...(o.none?{none:true}:{})})),windows:L.windows.map(o=>({wall:o.wall,at:d(o.at),len:d(o.len)})),
     furniture:L.furniture.map(f=>({type:f.type,label:f.type==='tv'?'TV':V3.mod.KINDS[f.type]||f.type,x:d(f.x),y:d(f.y),w:d(f.w),h:d(f.h)})),src:'claude',from:'3d',synced:true,...(est?{est:true}:{})};
-  if((first||had===null||had!==L.windows.length)&&syncCurtains(room,true)&&!first) cur.push(`${room.name}: curtains set to ${room.open}`);});if(cur.length) toast(cur.join('. '));}
+  if((p.d3.keep?had!==null&&had!==L.windows.length:first||had===null||had!==L.windows.length)&&syncCurtains(room,true)&&!first) cur.push(`${room.name}: curtains set to ${room.open}`);});if(cur.length) toast(cur.join('. '));}
 function v3commit(p,i,label){const q=v3floors(p)[i],m=v3model(p,i);if(!q||!m) return;const str=V3.mod.pack(m);if(str===q.str) return;p.d3.fl['f'+q.plan.floor].m[q.lv]=str;V3.cache[p.id+'.'+q.plan.floor+'.'+q.lv].str=str;
   v3layouts(p,m,q.est);S.lastAction=label;saveProject(p);}
 
