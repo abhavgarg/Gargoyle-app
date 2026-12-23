@@ -112,7 +112,7 @@ function zoneSVG(room,L,items,place,opt){
   for(let x=1;x<L.w_ft;x++) s+=`<line x1="${X(x/L.w_ft)}" y1="${oy}" x2="${X(x/L.w_ft)}" y2="${oy+H}" stroke="#eef1f3" stroke-width="1"/>`;
   for(let y=1;y<L.h_ft;y++) s+=`<line x1="${ox}" y1="${Y(y/L.h_ft)}" x2="${ox+W}" y2="${Y(y/L.h_ft)}" stroke="#eef1f3" stroke-width="1"/>`;
   // furniture
-  for(const f of L.furniture||[]){const fw=f.w*W,fh=f.h*H;const lab=String(f.type||'').replace(/^\w/,c=>c.toUpperCase());const fs=Math.max(9,Math.min(11,fw/6));
+  for(const f of L.furniture||[]){const fw=f.w*W,fh=f.h*H;const lab=String(f.label||f.type||'').replace(/^\w/,c=>c.toUpperCase());const fs=Math.max(9,Math.min(11,fw/6));
     s+=`<rect x="${X(f.x)}" y="${Y(f.y)}" width="${fw}" height="${fh}" rx="5" fill="#f4efe6" stroke="#d8cfbf" stroke-dasharray="${f.assumed?'4 3':'0'}"/>`;
     if(fw>28&&fh>16) s+=`<text x="${X(f.x)+6}" y="${Y(f.y)+fs+4}" font-size="${fs}" fill="#a39a8c" letter-spacing=".3">${esc(lab)}</text>`;}
   // strip light
@@ -127,7 +127,7 @@ function zoneSVG(room,L,items,place,opt){
     else{const x=w.wall==='left'?ox:ox+W;s+=`<line x1="${x}" y1="${Y(a)}" x2="${x}" y2="${Y(b)}" stroke="#ffffff" stroke-width="7"/><line x1="${x-3}" y1="${Y(a)}" x2="${x-3}" y2="${Y(b)}" stroke="#5aa9e6" stroke-width="2"/><line x1="${x+3}" y1="${Y(a)}" x2="${x+3}" y2="${Y(b)}" stroke="#5aa9e6" stroke-width="2"/>`;
       if(hasTrack){const tx=w.wall==='left'?x+12:x-12;s+=`<line x1="${tx}" y1="${Y(a)}" x2="${tx}" y2="${Y(b)}" stroke="${ZC.curtains}" stroke-width="3"/>`;}}}
   // doors (gap + swing)
-  for(const d of L.doors||[]){const a=clamp(d.at-(d.width||0.2)/2,0,1),b=clamp(d.at+(d.width||0.2)/2,0,1);
+  for(const d of L.doors||[]){if(d.none) continue;const a=clamp(d.at-(d.width||0.2)/2,0,1),b=clamp(d.at+(d.width||0.2)/2,0,1);
     if(d.wall==='top'||d.wall==='bottom'){const y=d.wall==='top'?oy:oy+H,sg=d.wall==='top'?1:-1,r=(b-a)*W;s+=`<line x1="${X(a)}" y1="${y}" x2="${X(b)}" y2="${y}" stroke="#ffffff" stroke-width="8"/><path d="M${X(a)} ${y} L${X(a)} ${y+sg*r} A${r} ${r} 0 0 ${sg>0?0:1} ${X(b)} ${y}" fill="none" stroke="#8a949b" stroke-width="1.2"/>`;}
     else{const x=d.wall==='left'?ox:ox+W,sg=d.wall==='left'?1:-1,r=(b-a)*H;s+=`<line x1="${x}" y1="${Y(a)}" x2="${x}" y2="${Y(b)}" stroke="#ffffff" stroke-width="8"/><path d="M${x} ${Y(a)} L${x+sg*r} ${Y(a)} A${r} ${r} 0 0 ${sg>0?1:0} ${x} ${Y(b)}" fill="none" stroke="#8a949b" stroke-width="1.2"/>`;}
     if(d.to) s+=`<text x="${d.wall==='left'?ox-6:d.wall==='right'?ox+W+6:X(d.at)}" y="${d.wall==='top'?oy-8:d.wall==='bottom'?oy+H+16:Y(d.at)+4}" text-anchor="${d.wall==='left'?'end':d.wall==='right'?'start':'middle'}" font-size="10" fill="#8a949b">to ${esc(d.to)}</text>`;}
@@ -204,14 +204,14 @@ function renderZoneView(p,room){
   if(room.layout&&room.layout.src==='claude'&&!room.layout.synced){syncCurtains(room);S.lastAction='__auto';saveProject(p);}
   const L=layoutOf(room,p);const items=room.include?roomItems(room,r[t],p):[];const place=placeDevices(room,L,items);
   const busy=S.layoutBusy===room.id;
-  if(!room.layout&&!busy&&sample&&(room.box||room.plan)&&!S.layoutTried[room.id]){S.layoutTried[room.id]=1;setTimeout(()=>readLayout(room),0);}
+  if(!is3(p)&&!room.layout&&!busy&&sample&&(room.box||room.plan)&&!S.layoutTried[room.id]){S.layoutTried[room.id]=1;setTimeout(()=>readLayout(room),0);}
   const legend=legendRows(items,place);
   return `<div class="card zonecard"><div class="row"><h3 style="flex:1">${esc(room.name)}${(()=>{const rp=room.include&&roomPrice(items,r[t]);return rp?` <span class="zprice">${inr(rp.total)} <small>incl. GST</small></span>`:'';})()}</h3>
    ${busy?'<span class="busy"><span class="spin"></span>Claude is reading the room…</span>':(room.layout&&room.layout.src==='claude'?'':'<span class="muted">Estimated layout</span>')}
-   ${sample&&(room.box||room.plan)&&!busy?`<button class="btn sm" data-act="relayout" data-id="${room.id}">${room.layout?'Re-read':'Read with Claude'}</button>`:''}
-   <label class="btn sm" title="Upload a plan or photo of just this room for a better layout">${ICON.upload}${room.plan?'Replace room plan':'Add room plan'}<input type="file" accept="image/*,application/pdf" data-roomplan="${room.id}" hidden></label></div>
+   ${is3(p)?view3Switch(p,room):`${sample&&(room.box||room.plan)&&!busy?`<button class="btn sm" data-act="relayout" data-id="${room.id}">${room.layout?'Re-read':'Read with Claude'}</button>`:''}
+   <label class="btn sm" title="Upload a plan or photo of just this room for a better layout">${ICON.upload}${room.plan?'Replace room plan':'Add room plan'}<input type="file" accept="image/*,application/pdf" data-roomplan="${room.id}" hidden></label>`}</div>
    ${room.include?'':'<div class="warnbox">This space is not included in the quote. Switch on Automate to see devices here.</div>'}
-   <div class="zonegrid"><div class="zonedraw">${zoneSVG(room,L,items,place,{interactive:true})}<div class="muted dragtip">Drag a device to move it${room.pos&&Object.keys(room.pos).length?` · <a href="#" data-wf="pos-reset" data-id="${room.id}">Reset positions</a>`:''}</div></div>${room.plan&&planSrc(room.plan)?`<div class="zonecrop"><img src="${planSrc(room.plan)}" alt="Room plan" style="width:100%;display:block"><div class="muted" style="text-align:center">Room plan · <a href="#" data-roomplan-del="${room.id}">Remove</a></div></div>`:room.box?`<div class="zonecrop">${cropSVG(room,plan)}<div class="muted" style="text-align:center">From the floor plan</div></div>`:''}</div>
+   ${room3D(p,room)||`<div class="zonegrid"><div class="zonedraw">${zoneSVG(room,L,items,place,{interactive:true})}<div class="muted dragtip">Drag a device to move it${room.pos&&Object.keys(room.pos).length?` · <a href="#" data-wf="pos-reset" data-id="${room.id}">Reset positions</a>`:''}</div></div>${room.plan&&planSrc(room.plan)?`<div class="zonecrop"><img src="${planSrc(room.plan)}" alt="Room plan" style="width:100%;display:block"><div class="muted" style="text-align:center">Room plan · <a href="#" data-roomplan-del="${room.id}">Remove</a></div></div>`:room.box?`<div class="zonecrop">${cropSVG(room,plan)}<div class="muted" style="text-align:center">From the floor plan</div></div>`:''}</div>`}
    ${legend.length?(()=>{const G=S.settings.pricing.gst;const rp=roomPrice(items,r[t]);const hubs=items.some(i=>i.code==='H'||i.code==='A');
      return `<table class="bom" style="margin-top:10px"><thead><tr><th>Mark</th><th>Device</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>${legend.map(l=>`<tr><td><span class="zmark" style="background:${/^S\d$/.test(l.code)||l.code==='R'?ZC.switch:(ZC[l.area]||ZC.other)}">${l.code}</span></td><td>${esc(l.name)}<div class="where">${esc(l.where)}</div></td><td class="r">${l.qty}</td><td class="r">${inr(l.qty*l.rate*(1+G))}</td></tr>`).join('')}</tbody></table>
      ${rp?fold('roomprice','How this price is made up',`<table class="sumtbl"><tbody>

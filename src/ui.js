@@ -1,8 +1,10 @@
 // ===== Layout: projects home, one-step-per-screen project view, summary, chat drawer =====
 S.screen='home';S.step=null;S.chat=false;S.homeFilter='active';
-const STEP_INFO={client:['Client'],zones:['Plan and spaces'],questions:['Questions'],rooms:['Room layouts'],proposal:['Proposal'],order:['Order'],install:['Install']};
+const STEP_INFO={client:['Client'],zones:['Plan and spaces'],questions:['Questions'],view3d:['3D view'],rooms:['Room layouts'],proposal:['Proposal'],order:['Order'],install:['Install']};
 const STEP_KEYS=Object.keys(STEP_INFO);
-function stepNow(p){const k=S.step==='plan'?'zones':S.step||curStep(p).k;return STEP_KEYS.includes(k)?k:'client';}
+// only projects started since the 3D update have the 3D step
+const stepKeys=p=>is3(p)?STEP_KEYS:STEP_KEYS.filter(k=>k!=='view3d');
+function stepNow(p){const k=S.step==='plan'?'zones':S.step||curStep(p).k;return stepKeys(p).includes(k)?k:k==='view3d'?'rooms':'client';}
 function goStep(k){S.step=k==='plan'?'zones':k;if(k!=='rooms') S.sel=null;render();const st=$('#stage');if(st) st.scrollTop=0;try{window.scrollTo({top:0});}catch(e){}}
 // override older navigation helpers
 function stepClick(p,k){goStep(k);}
@@ -60,9 +62,9 @@ function renderHome(){
 // ---------- project ----------
 function renderProjectScreen(p){
   if(!S.settings||!S.catalog) return `<div class="busy" style="margin:24px"><span class="spin"></span>Loading prices…</div>`;
-  const k=stepNow(p);const st=stepsOf(p);const i=STEP_KEYS.indexOf(k);
+  const k=stepNow(p);const st=stepsOf(p);const keys=stepKeys(p),i=keys.indexOf(k);
   const rail=st.map((s,n)=>`<button class="s ${s.done?'done':''} ${s.k===k?'cur':''}" data-ui="step" data-k="${s.k}"><i>${s.done?'✓':n+1}</i><span>${esc(STEP_INFO[s.k][0])}</span></button>`).join('');
-  const prev=STEP_KEYS[i-1],next=STEP_KEYS[i+1];
+  const prev=keys[i-1],next=keys[i+1];
   let body='';try{body=stepBody(p,k);}catch(e){console.error(e);body=`<div class="warnbox">This step failed to load.</div>`;}
   const side=PRICE_STEPS.includes(k)&&p.rooms.some(r=>r.include);
   return `<div class="pview ${side?'':'wide'}">
@@ -84,6 +86,8 @@ function nextBtn(p,k,next){
   const lab=esc(STEP_INFO[next][0]);const n=p.rooms.filter(r=>r.include).length;
   if(k==='zones'){if(!p.rooms.length) return '';if(!zonesOK(p)) return `<button class="btn dark" data-act="confirm-zones" ${n?'':'disabled'}>Confirm ${n} space${n===1?'':'s'}</button>`;}
   if(k==='questions'&&!p.questionsAnswered) return `<button class="btn dark" data-act="answer">Next: ${lab}</button>`;
+  if(k==='view3d') return `<button class="btn dark" data-v3="seen">Next: ${lab}</button>`;
+  if(k==='rooms'&&is3(p)&&n&&!p.layoutsSkipped) return `<button class="btn dark" data-wf="skip-layouts" data-go="proposal">Next: ${lab}</button>`;
   if(k==='rooms'&&n&&!p.layoutsSkipped&&p.rooms.some(r=>r.include&&!(r.layout&&r.layout.src==='claude'))) return `<button class="btn dark" data-wf="skip-layouts" data-go="proposal">Next: ${lab}</button>`;
   return `<button class="btn dark" data-ui="step" data-k="${next}">Next: ${lab}</button>`;
 }
@@ -91,7 +95,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a
 function stepActions(p,k){
   const inc=p.rooms.filter(r=>r.include);const unread=inc.filter(r=>!(r.layout&&r.layout.src==='claude')).length;
   const A={
-   rooms:inc.length?`${sample?`<button class="btn" data-act="read-all" ${S.layoutBusy?'disabled':''}>${ICON.spark}${unread?`Read ${unread} room layout${unread===1?'':'s'}`:'Re-read all layouts'}</button>`:''}`:'',
+   view3d:is3(p)?v3actions(p):'',
+   rooms:inc.length&&!is3(p)?`${sample?`<button class="btn" data-act="read-all" ${S.layoutBusy?'disabled':''}>${ICON.spark}${unread?`Read ${unread} room layout${unread===1?'':'s'}`:'Re-read all layouts'}</button>`:''}`:'',
    proposal:`<button class="btn dark" data-act="pdf" ${downloads?'':'disabled'}>${ICON.doc}Proposal PDF</button><button class="btn" data-wf="client-page" ${downloads?'':'disabled'}>Client page</button>${stageIdx(p)<2?`<button class="btn" data-wf="stage" data-v="Proposal sent">Mark as sent</button>`:''}`,
   };
   return A[k]?`<div class="sact">${A[k]}</div>`:'';
@@ -102,6 +107,7 @@ function stepBody(p,k){
    case 'client': return clientForm(p);
    case 'zones': return renderPlan(p);
    case 'questions': return renderQuestions(p,t);
+   case 'view3d': return view3dStep(p);
    case 'rooms': return roomsStep(p);
    case 'proposal': return renderQuote();
    case 'order': return orderStep(p);
@@ -176,5 +182,5 @@ document.addEventListener('change',e=>{const el=e.target;const p=P();if(!p) retu
   if(el.matches('[data-cf]')){S.lastAction='client details';p[el.dataset.cf]=el.value.trim();saveProject(p);render();if(typeof ntAuto==='function') ntAuto(p,'client details');}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.chat){S.chat=false;render();}});
-document.addEventListener('click',e=>{const a=e.target.closest('[data-act="answer"],[data-act="confirm-zones"]');if(!a) return;const k=a.dataset.act;setTimeout(()=>{if(k==='answer') goStep('rooms');else goStep('questions');},0);},true);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act="answer"],[data-act="confirm-zones"]');if(!a) return;const k=a.dataset.act;setTimeout(()=>{if(k==='answer') goStep(is3(P())?'view3d':'rooms');else goStep('questions');},0);},true);
 

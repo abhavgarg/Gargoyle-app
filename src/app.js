@@ -536,7 +536,7 @@ function createProject(){
   const p={id:uid('p'),client:$('#np-client').value.trim()||'New client',site:$('#np-site').value.trim(),floors:fl,clientState:$('#np-state').value.trim(),created:new Date().toISOString(),
     plans:Array.from({length:fl},(_,i)=>({floor:i+1,label:fl>1?(i===0?'Ground floor':'Floor '+(i+1)):'Floor plan',asset:null,w:0,h:0})),rooms:[],
     extras:{smoke:{on:false,tiers:['Mid','High']},geyser:{on:false,tiers:['High']},leak:{on:false,tiers:['Mid','High']},gas:{on:false,tiers:['Mid','High']},vrf:{on:false,tiers:['High']}},
-    zonesConfirmed:false,questionsAnswered:false,discounts:{Low:0,Plus:0,Select:0,Mid:0,High:0,Custom:0},customOn:false,custom:{lighting:'Mid',ambience:'Mid',controls:'Mid',sensors:'Mid',curtains:'Mid',entrance:'Mid',cameras:'Mid',safety:'Mid',hubs:'Mid'},addons:[],revisions:[],chat:[],_local:true};
+    zonesConfirmed:false,questionsAnswered:false,d3:{v:1},discounts:{Low:0,Plus:0,Select:0,Mid:0,High:0,Custom:0},customOn:false,custom:{lighting:'Mid',ambience:'Mid',controls:'Mid',sensors:'Mid',curtains:'Mid',entrance:'Mid',cameras:'Mid',safety:'Mid',hubs:'Mid'},addons:[],revisions:[],chat:[],_local:true};
   S.projects.unshift(p);S.cur=p.id;S.floor=1;S.sel=null;S.view='plan';S.center='plan';closeDialog();saveProject(p,true);render();
 }
 function pdfDialog(){
@@ -545,6 +545,7 @@ function pdfDialog(){
   <label class="f" style="margin-top:10px">Room layouts (one page per room)<select id="pdflayout">${tiers.map(t=>`<option value="${t}" ${t===def?'selected':''}>${esc(TIER_META[t].name)} package</option>`).join('')}<option value="">No room layouts</option></select></label>
   <div class="row"><span class="spacer"></span><button class="btn" data-act="close-dlg">Cancel</button><button class="btn" data-act="pdf-go" data-b="0">Without breakdown</button><button class="btn pri" data-act="pdf-go" data-b="1">With breakdown</button></div>`);
 }
+function afterPdf(p){p=S.projects.find(x=>x.id===p.id)||p;p.proposalAt=today();if(stageIdx(p)<2) setStage(p,'Proposal sent');else{saveProject(p);ntAuto(p,'proposal sent');}}
 async function readAllLayouts(){
   const p=P();const rs=p.rooms.filter(r=>r.include&&r.box&&!(r.layout&&r.layout.src==='claude'));
   if(!rs.length){toast('Every included room has already been read.');return;}
@@ -585,7 +586,7 @@ document.addEventListener('click',async e=>{
     case 'custom-off': p.customOn=false;S.tier='Mid';saveProject(p);render();break;
     case 'revision': {const v=saveRevision(p);toast('Saved as v'+v);render();break;}
     case 'pdf': pdfDialog();break;
-    case 'pdf-go': {const lt=($('#pdflayout')||{}).value||'';closeDialog();Promise.resolve(makePDF(p,a.dataset.b==='1',lt)).then(ok=>{if(!ok) return;p.proposalAt=today();if(stageIdx(p)<2) setStage(p,'Proposal sent');else{saveProject(p);ntAuto(p,'proposal sent');}});break;}
+    case 'pdf-go': {const lt=($('#pdflayout')||{}).value||'';closeDialog();Promise.resolve(makePDF(p,a.dataset.b==='1',lt)).then(ok=>{if(ok) afterPdf(p);});break;}
     case 'settings': openSettings();break;
     case 'close-sheet': S.sheet=null;renderSheet();render();break;
     case 'survey-done': {const r=p.rooms.find(x=>x.id===a.dataset.id);r.survey=Object.assign({},r.survey||{},{done:!(r.survey&&r.survey.done),at:new Date().toISOString()});S.openSurvey=r.id;saveProject(p);render();break;}

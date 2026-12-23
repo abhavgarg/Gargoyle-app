@@ -1,0 +1,8 @@
+{
+  "name": "gargoyle-quotes-3d",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "esbuild src/app3d.js --bundle --minify --format=esm --outfile=../plan3d.js" },
+  "dependencies": { "three": "0.160.0" },
+  "devDependencies": { "esbuild": "0.21.5" }
+}

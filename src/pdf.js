@@ -25,10 +25,11 @@ const TIER_TEXT={
  Select:'Tunable-white smart downlights in the living and dining areas, motorised curtains in every bedroom, motion and light sensors throughout, a video doorbell, a smart door lock and an indoor camera.',
  Mid:'Tunable-white smart downlights with smart switches in every room, motion and light sensors, motorised curtains, a video doorbell, a smart door lock and an indoor camera.',
  High:'Everything in Comfort, upgraded: presence sensors that keep lights on while you sit still, premium C3 curtain motors on made-to-size tracks, a doorbell with built-in hub, a premium smart lock with Apple Home Key, an indoor camera hub, and Apple HomeView – a 7-inch screen to control the whole home.'};
-async function makePDF(p,withBreakdown,layoutTier){
+// v3: the 3D pictures, when the project has them: {tier, draft, rec, homes, rooms, shared, listed, done}. Without it the PDF is as before
+async function makePDF(p,withBreakdown,layoutTier,v3){
   if(!window.jspdf){toast('The PDF maker did not load. Check your connection and reopen the app.');return;}
   toast('Building the proposal…');
-  const v=saveRevision(p,'Proposal PDF');
+  const v=saveRevision(p,v3&&v3.draft?'Draft proposal PDF':'Proposal PDF');
   const st=S.settings,b=st.business,pr=st.pricing,G=pr.gst;
   const r=calc(p);const tiers=tiersOn(p);
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
@@ -53,16 +54,19 @@ async function makePDF(p,withBreakdown,layoutTier){
   const bl=[...(b.address||[]),`GSTIN ${b.gstin}`,b.email].filter(Boolean);bl.forEach((t,i)=>doc.text(t,PW-M,18.5+i*3.7,{align:'right'}));
   y=Math.max(32,18.5+bl.length*3.7+2);doc.setDrawColor(...LINE);doc.setLineWidth(0.3);doc.line(M,y,PW-M,y);y+=11;
   font('bold',24,NAVY);doc.text('Smart Home Proposal',M,y);y+=7;
+  const stamp=(x,yy)=>{if(!v3||!v3.draft) return;font('bold',9,[255,255,255]);const w=doc.getTextWidth('Draft layout')+6;doc.setFillColor(178,59,46);doc.roundedRect(x+3,yy+3,w,6.4,1.4,1.4,'F');doc.text('Draft layout',x+6,yy+7.4);};
+  const pic=(s,x,yy,w)=>{const h=w*s.h/s.w;doc.addImage(s.data,'JPEG',x,yy,w,h,undefined,'FAST');for(const [c,col,a,b2] of s.marks||[]){const cx=x+a*w,cy=yy+b2*h;doc.setDrawColor(255,255,255);doc.setLineWidth(0.3);doc.setFillColor(col);if(c==='L'){doc.setFillColor('#ffe9b8');doc.setDrawColor(196,138,0);doc.circle(cx,cy,w>120?1:0.7,'FD');continue;}const f=w>120?7:5;font('bold',f,[255,255,255]);const tw=doc.getTextWidth(c)+(w>120?3:2),th=w>120?4:3;doc.roundedRect(cx-tw/2,cy-th/2,tw,th,th/2,th/2,'FD');doc.text(c,cx,cy+f*0.125,{align:'center'});}stamp(x,yy);return h;};
   font('normal',11,GREY);doc.text(`${p.client}${p.site?' · '+p.site:''}`,M,y);y+=5.5;
   const from=Math.min(...tiers.map(t=>r[t].total));
   font('bold',12,TEAL);doc.text(`Packages from ${inr(from)} incl. GST`,M,y);y+=6;
-  font('normal',9,GREY);doc.text(`Ref ${ref}  ·  ${dstr(today)}  ·  Valid until ${dstr(valid)}  ·  ${surveyed?'Based on site survey':'Estimated from floor plan'}`,M,y);y+=9;
+  font('normal',9,GREY);doc.text(`Ref ${ref}  ·  ${dstr(today)}  ·  Valid until ${dstr(valid)}  ·  ${surveyed?'Based on site survey':'Estimated from floor plan'}`,M,y);y+=v3?5:9;
+  if(v3&&v3.homes[0]){y+=pic(v3.homes[0],M,y,CW)+4;para(`${v3.homes[0].label?v3.homes[0].label+'. ':''}Shown with the ${TIER_META[v3.tier].name} package. ${V3_NOTE}`,8.5,GREY,'normal',3);}
   para(`Thank you for considering ${b.name} for your home. We have designed ${['','one','two','three','four','five','six'][tiers.length]||tiers.length} packages for you – from smart lighting throughout to a fully automated home. Every package runs on Aqara and works with Apple Home, so you can control everything from your iPhone, iPad, Apple Watch or with Siri.`,10.5);
   y+=2;h3('Spaces covered');
   const cnt={};for(const x of inc) cnt[x.type]=(cnt[x.type]||0)+1;
   const excl=p.rooms.filter(x=>!x.include).map(x=>x.name);
   para(Object.entries(cnt).map(([k,n])=>n>1?`${k} (${n})`:k).join(' · ')+` — ${inc.length} spaces${p.floors>1?' over '+p.floors+' floors':''}.${excl.length?' Not included, can be added on request: '+excl.join(', ')+'.':''}`,10);
-  y+=2;h2('Package prices');
+  if(v3){doc.addPage();y=22;}else y+=2;h2('Package prices');
   const head=[['',...tiers.map(t=>`${TIER_META[t].name}\n${TIER_META[t].sub}`)]];
   const rowsP=[['Devices & hardware',...tiers.map(t=>inr(r[t].hw))],[`Installation & integration`,...tiers.map(t=>inr(r[t].install))]];
   if(tiers.some(t=>r[t].disc)) rowsP.push(['Discount',...tiers.map(t=>r[t].disc?'−'+inr(r[t].disc):'–')]);
@@ -81,25 +85,30 @@ async function makePDF(p,withBreakdown,layoutTier){
     const lines=doc.splitTextToSize(lab+txt,CW);if(y+lines.length*4.3>280){doc.addPage();y=22;}
     font('normal',10);doc.text(lines,M,y);font('bold',10);doc.text(lab,M,y);y+=lines.length*4.3+2;
   }
-  // ---- floor plan
+  // ---- sections in the order each kind of proposal wants them
+  const sec={};
+  sec.plan=async()=>{
   const imgs=await planImageData(p);
   for(const im of imgs){doc.addPage();y=22;h2(`Floor plan – ${im.label}`);para('Shaded outlines are the spaces included in this proposal; dashed outlines are not included.',9,GREY);
     const maxW=CW,maxH=230;let w=maxW,h=im.h/im.w*w;if(h>maxH){h=maxH;w=im.w/im.h*h;}doc.addImage(im.data,'JPEG',M+(CW-w)/2,y,w,h);y+=h+4;}
-  // ---- comparison by area
+  };
+  sec.compare=async()=>{
   doc.addPage();y=22;h2('Package comparison');para('What each package installs, by area.',9,GREY);
   const areaText=(t,a)=>{const its=r[t].items.filter(i=>i.area===a);return its.length?its.map(i=>`${i.qty}${/TRACK/.test(i.item)?' ft':' ×'} ${shortName(i.item).replace(' (per ft)','')}`).join('\n'):'—';};
   const areas=AREA_ORDER.filter(a=>tiers.some(t=>r[t].items.some(i=>i.area===a)));
   T({head:[['',...tiers.map(t=>TIER_META[t].name)]],body:[...areas.map(a=>[AREA_NAME[a]||a,...tiers.map(t=>areaText(t,a))]),['Total incl. GST',...tiers.map(t=>inr(r[t].total))]],
     styles:{font:'Carlito',fontSize:tiers.length>4?7.6:8.8,cellPadding:tiers.length>4?1.4:2,lineColor:LINE,lineWidth:{bottom:0.15},valign:'top'},columnStyles:{0:{fontStyle:'bold',cellWidth:tiers.length>4?27:36}},
     didParseCell:d=>{if(d.section==='body'&&d.row.index===areas.length){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=LIGHT;}}});
-  // ---- room by room
+  };
+  sec.table=async()=>{
   doc.addPage();y=22;h2('Room-by-room plan');para('What is installed in each space under each package.',9,GREY);
   const per=Object.fromEntries(tiers.map(t=>[t,byRoom(r[t])]));
   const roomNames=inc.map(x=>x.name).concat(['Hubs','Whole house','Central (living area)','Living area']).filter(n=>tiers.some(t=>per[t][n]));
   const line=(t,n)=>(per[t][n]||[]).map(i=>`${i.qty}${/TRACK/.test(i.item)?' ft':' ×'} ${(s=>/^([A-Z]{2}|Apple|Aqara)/.test(s)?s:s[0].toLowerCase()+s.slice(1))(shortName(i.item).replace(' (per ft)',''))}`).join(', ')||'—';
   T({head:[['Space',...tiers.map(t=>TIER_META[t].name)]],body:roomNames.map(n=>[n==='Central (living area)'?'Hubs (central)':n==='Living area'?'Apple hub (living area)':n,...tiers.map(t=>line(t,n))]),
     styles:{font:'Carlito',fontSize:tiers.length>4?6.9:8,cellPadding:tiers.length>4?1.1:1.6,lineColor:LINE,lineWidth:{bottom:0.15},valign:'top'},columnStyles:{0:{fontStyle:'bold',cellWidth:tiers.length>4?22:30}}});
-  // ---- room layouts
+  };
+  sec.layouts=async()=>{
   if(layoutTier&&r[layoutTier]){
     for(const room of inc){
       const L=layoutOf(room,p);const items=roomItems(room,r[layoutTier],p);if(!items.length) continue;
@@ -114,6 +123,22 @@ async function makePDF(p,withBreakdown,layoutTier){
         styles:{font:'Carlito',fontSize:8.4,cellPadding:1.3,lineColor:LINE,lineWidth:{bottom:0.15}}});
     }
   }
+  };
+  const devT=(rows,o)=>T(Object.assign({head:[['Mark','Device','Qty','Where']],body:rows.map(l=>[l.code,l.name,String(l.qty),l.where]),columnStyles:{0:{cellWidth:12,fontStyle:'bold'},1:{cellWidth:o?34:72},2:{cellWidth:10,halign:'right'}},
+    styles:{font:'Carlito',fontSize:o?7.6:8.6,cellPadding:o?1:1.4,lineColor:LINE,lineWidth:{bottom:0.15}}},o||{}));
+  sec.rooms3=async()=>{
+    for(let i=1;i<v3.homes.length;i++){if(i===1||y+CW*v3.homes[i].h/v3.homes[i].w>262){doc.addPage();y=22;}h2(v3.homes[i].label||'The home');y+=pic(v3.homes[i],M,y,CW)+10;}
+    for(const q of v3.rooms){doc.addPage();y=22;h2(q.name);para(`${q.size?q.size+'. ':''}${TIER_META[v3.tier].name} package. Recommended positions; we confirm them at the site survey.`,9,GREY);
+      const [a,...more]=q.pics;if(a){y+=pic(a,M,y,CW)+4;}
+      if(more.length===1){const w=87,h=w*more[0].h/more[0].w,y0=y,pg=doc.internal.getNumberOfPages();pic(more[0],M,y,w);devT(q.rows,{startY:y0,margin:{left:M+w+4,right:M,top:20,bottom:18}});if(doc.internal.getNumberOfPages()===pg) y=Math.max(y,y0+h+4);}
+      else{if(more.length){const w=(CW-4*(more.length-1))/more.length;let h=0;more.forEach((s,i)=>{h=pic(s,M+i*(w+4),y,w);});y+=h+5;}devT(q.rows);}}
+    if(v3.shared.length){let first=true;for(const q of v3.shared){const w=87,h=w*0.62;const list=q.rows.map(l=>`${l.qty} × ${l.name}`).join('   ');font('normal',9);const ls=doc.splitTextToSize(list,CW);const need=8+h+ls.length*4.2+8;
+        if(first||y+need>280){doc.addPage();y=22;if(first) h2(v3.sharedTitle);first=false;}
+        font('bold',11.5,TEAL);doc.text(q.name,M,y);y+=3;q.pics.slice(0,2).forEach((s,i)=>pic(s,M+i*(w+4),y,w));y+=q.pics.length?h+5:3;font('normal',9);doc.text(ls,M,y);y+=ls.length*4.2+7;}}
+    if(v3.listed.length){if(y>200||!v3.shared.length){doc.addPage();y=22;}h2(v3.listedTitle);para('Devices only; there are no pictures of these spaces.',9,GREY);
+      T({head:[['Space','Device','Qty','Where']],body:v3.listed.flatMap(q=>q.rows.map((l,i)=>[i?'':q.name,l.name,String(l.qty),l.where])),columnStyles:{0:{cellWidth:36,fontStyle:'bold'},1:{cellWidth:66},2:{cellWidth:10,halign:'right'}}});}
+  };
+  for(const k of v3?['rooms3','plan','compare','table']:['plan','compare','table','layouts']) await sec[k]();
   // ---- breakdown
   if(withBreakdown) for(const t of tiers){
     doc.addPage();y=22;h2(`Device breakdown – ${TIER_META[t].name}`);para(`${TIER_META[t].sub}. Unit prices are shown before and including GST; amounts include GST.${r[t].items.some(i=>i.area==='ambience'&&/Strip/.test(i.item))?' Strip light prices may vary with the length of strip.':''}`,9,GREY);
@@ -163,9 +188,9 @@ async function makePDF(p,withBreakdown,layoutTier){
   for(let i=1;i<=n;i++){doc.setPage(i);font('normal',7.5,GREY);doc.setDrawColor(...LINE);doc.setLineWidth(0.2);doc.line(M,286,PW-M,286);
     doc.text(`${b.name} · GSTIN ${b.gstin} · ${b.email}`,M,290);doc.text(`${ref} · Page ${i} of ${n}`,PW-M,290,{align:'right'});}
   const blob=doc.output('blob');
-  const fname=`Gargoyle Proposal - ${p.client.replace(/[^\w\s-]/g,'').trim()||'Client'} - v${v}.pdf`;
+  const fname=`Gargoyle Proposal - ${p.client.replace(/[^\w\s-]/g,'').trim()||'Client'} - ${v3&&v3.draft?'Draft - ':''}v${v}.pdf`;
   if(!downloads){toast('Downloads are not available in this view.');return;}
-  let ok=false;try{await downloads.save({filename:fname,data:blob});toast('Proposal saved as v'+v);ok=true;}catch(e){toast(e.code==='declined'?'Download cancelled. The revision was still saved.':'Could not save the PDF ('+e.code+').');}
+  let ok=false;try{await downloads.save({filename:fname,data:blob});toast('Proposal saved as v'+v);ok=true;if(v3) v3.done(v,blob);}catch(e){toast(e.code==='declined'?'Download cancelled. The revision was still saved.':'Could not save the PDF ('+e.code+').');}
   render();return ok;
 }
 

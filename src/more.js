@@ -54,7 +54,7 @@ function createQuick(){
   for(let i=1;i<=beds;i++) add(i===1?'Master bedroom':'Bedroom '+i,'Bedroom');for(let i=1;i<=baths;i++) add(i===1?'Master toilet':'Toilet '+i,'Bathroom');
   if(c('qq-den')) add('Den','Den / Theatre');if(c('qq-study')) add('Study','Study');for(let i=1;i<=bals;i++) add('Balcony '+i,'Balcony',false);
   const name=($('#qq-client')||{}).value||'';const st=S.settings.business.state;
-  const p={id:uid('p'),client:name.trim()||'Quick quote',site:`${beds}BHK (quick quote)`,floors:1,clientState:st,created:new Date().toISOString(),quick:true,sample:true,
+  const p={id:uid('p'),client:name.trim()||'Quick quote',site:`${beds}BHK (quick quote)`,floors:1,clientState:st,created:new Date().toISOString(),d3:{v:1},quick:true,sample:true,
     plans:[{floor:1,label:'Floor plan',asset:null,w:0,h:0}],rooms,zonesConfirmed:true,questionsAnswered:true,layoutsSkipped:true,
     extras:{smoke:{on:false,tiers:['Mid','High']},geyser:{on:false,tiers:['High']},leak:{on:false,tiers:['Mid','High']},gas:{on:false,tiers:['Mid','High']},vrf:{on:false,tiers:['High']}},
     discounts:{},revisions:[],chat:[],stage:'Enquiry'};

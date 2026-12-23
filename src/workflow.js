@@ -1,7 +1,7 @@
 // ===== Guided workflow, undo/redo, stages, follow-ups, outcomes, insights, payments =====
 // ---------- undo / redo ----------
 const HIST={};let RESTORING=false;
-const KEEP_KEYS=['chat','zoho','notion','updated','id'];
+const KEEP_KEYS=['chat','zoho','notion','updated','id','pics3','sent3'];
 function histKey(p){const o={};for(const k of Object.keys(p)) if(!KEEP_KEYS.includes(k)) o[k]=p[k];return JSON.stringify(o);}
 function hist(p){if(!HIST[p.id]) HIST[p.id]={undo:[],redo:[],last:histKey(p),t:0,lab:[]};return HIST[p.id];}
 function histTrack(p,label){
@@ -60,7 +60,8 @@ function stepsOf(p){
    {k:'client',n:'Client',done:!!(p.client&&p.client!=='New client')},
    {k:'zones',n:'Spaces',done:p.rooms.length>0&&zonesOK(p)},
    {k:'questions',n:'Questions',done:!!p.questionsAnswered&&zonesOK(p)},
-   {k:'rooms',n:'Room layouts',done:!!p.layoutsSkipped||(inc.length>0&&inc.every(r=>r.layout&&r.layout.src==='claude'))},
+   ...(is3(p)?[{k:'view3d',n:'3D view',done:!!p.d3.seen}]:[]),
+   {k:'rooms',n:'Room layouts',done:is3(p)?!!p.layoutsSkipped:!!p.layoutsSkipped||(inc.length>0&&inc.every(r=>r.layout&&r.layout.src==='claude'))},
    {k:'proposal',n:'Proposal',done:si>=2&&!lost||(lost&&!!p.proposalAt)},
    {k:'order',n:'Order',done:si>=4&&!lost},
    {k:'install',n:'Install',done:p.stage==='Installed'}];
@@ -161,7 +162,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-wf]');if(!
    case 'edit-client': editClient(p);break;
    case 'ec-save': {S.lastAction='client details';p.client=$('#ec-client').value.trim()||p.client;p.site=$('#ec-site').value.trim();p.phone=$('#ec-phone').value.trim();p.email=$('#ec-email').value.trim();saveProject(p);closeDialog();render();if(typeof ntAuto==='function') ntAuto(p,'client details');break;}
    case 'oc-r': S.ocReason=a.dataset.v;document.querySelectorAll('[data-wf="oc-r"]').forEach(b=>b.classList.toggle('on',b===a));break;
-   case 'oc-save': {const st=a.dataset.st;S.lastAction='outcome note';p.outcome={stage:st,reason:S.ocReason||'',note:($('#oc-note')||{}).value||'',at:today()};const pk=$('#oc-pkg');if(pk) p.pkg=pk.value;saveProject(p);closeDialog();render();if(typeof ntAuto==='function') ntAuto(p,'outcome saved');break;}
+   case 'oc-save': {const st=a.dataset.st;S.lastAction='outcome note';p.outcome={stage:st,reason:S.ocReason||'',note:($('#oc-note')||{}).value||'',at:today()};const pk=$('#oc-pkg');if(pk) p.pkg=pk.value;saveProject(p);closeDialog();render();if(typeof ntAuto==='function') ntAuto(p,'outcome saved');if(st==='Won') wonPdf3(p);break;}
    case 'client-page': makeClientPage(p);break;
    case 'jobsheet': jobSheetDialog(p);break;
    case 'js-go': {const t=$('#js-tier').value;closeDialog();makeJobSheet(p,t);break;}

@@ -121,7 +121,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-fx],[data-
    case 'undo-del': undoDelete();break;
    case 'activate': if(q){q.sample=false;S.lastAction='make active';saveProject(q);closeDialog();render();toast(`${q.client} is now an active project.`);}break;
    case 'make-sample': if(q){q.sample=true;S.lastAction='mark as sample';saveProject(q);closeDialog();render();}break;
-   case 'dup': if(q){const c=clone(q);c.id=uid('p');c.client=(q.client||'Project')+' (copy)';c.sample=true;c.created=new Date().toISOString();delete c.zoho;delete c.notion;c.stage='Enquiry';c.revisions=[];S.projects.unshift(c);S.lastAction='__auto';saveProject(c,true);closeDialog();render();toast('Duplicated as a sample.');}break;
+   case 'dup': if(q){const c=clone(q);c.id=uid('p');c.client=(q.client||'Project')+' (copy)';c.sample=true;c.created=new Date().toISOString();delete c.zoho;delete c.notion;delete c.pics3;delete c.sent3;c.stage='Enquiry';c.revisions=[];S.projects.unshift(c);S.lastAction='__auto';saveProject(c,true);closeDialog();render();toast('Duplicated as a sample.');}break;
    case 'stab': S.surveyTab=a.dataset.v;render();break;
    case 'cunit': S.lastAction='curtain unit';p.curtainUnit=a.dataset.v;saveProject(p);render();break;
    case 'curtain-pdf': makeCurtainOrder(p);break;
